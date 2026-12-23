@@ -4,7 +4,7 @@ nav: Clients in the UK
 title: Hire an Indian Freelancer from the UK | Er. Rajeev
 desc: UK businesses can work with a freelancer in India through most of the working day. Hours, reverse-charge VAT, UK GDPR and sterling quotes explained by Er. Rajeev.
 h1: Hire a freelancer in India from the UK
-lead: Britain is the easy one. Our working days share the whole morning and part of the afternoon, so a UK project runs much as it would with someone in Leeds.
+lead: Britain is the easy one. Our working days share the whole morning and part of the afternoon, so a UK project with an Indian developer runs much as it would with someone in Leeds.
 ruler: uk
 form: yes
 related: guides/working-across-time-zones, guides/contract-ip-and-payment, website-freelancer-india, guides/cost-of-a-freelancer-in-india

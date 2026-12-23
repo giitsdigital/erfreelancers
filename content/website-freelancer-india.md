@@ -6,7 +6,7 @@ line: Company sites, landing pages and web portals that load fast and are easy t
 title: Website Freelancer in India for US, UK & EU Clients
 desc: Hire a website freelancer in India directly. Er. Rajeev designs and builds business websites for clients in the USA, UK and Europe, with a written quote and full ownership.
 h1: Website freelancer in India
-lead: I design and build business websites for owners in the USA, UK and Europe. One person plans it, writes the code and answers your emails.
+lead: I design and build business websites for owners in the USA, UK and Europe. You get a web designer and a web developer in one person, who also answers your emails.
 work: work/intrinsic-technology
 form: yes
 topic: Website

@@ -6,7 +6,7 @@ line: New builds, rescues and speed work, without a pile of plugins
 title: WordPress Freelancer in India for Overseas Clients
 desc: WordPress freelancer in India for new sites, redesigns, hacked or slow sites and custom plugins. Er. Rajeev works directly with owners and agencies abroad.
 h1: WordPress freelancer in India
-lead: I build WordPress sites your staff can edit without breaking, and I repair the ones that have become slow, fragile or hacked.
+lead: I'm a WordPress developer in India. I build sites your staff can edit without breaking, and I repair the ones that have become slow, fragile or hacked.
 form: yes
 topic: WordPress work
 related: website-maintenance-freelancer, website-freelancer-india, guides/website-brief-template, seo-freelancer-india

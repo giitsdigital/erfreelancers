@@ -4,7 +4,7 @@ nav: Clients in the USA
 title: Hire an Indian Freelancer from the USA | Er. Rajeev
 desc: How US businesses hire a freelancer in India: morning calls, W-8BEN instead of a 1099, dollar quotes and copyright assignment. Work directly with Er. Rajeev.
 h1: Hire a freelancer in India from the USA
-lead: Three of the businesses in my portfolio are in New York State. Here is how hiring me works from an American desk: the hours, the paperwork and the payment.
+lead: Three of the businesses in my portfolio are in New York State. If you are thinking of hiring an Indian web developer on your own, here is how it works from an American desk: the hours, the paperwork and the payment.
 ruler: usa
 form: yes
 related: work/overall-beauty-wellness, work/cla-aesthetics-wellness, guides/contract-ip-and-payment, guides/working-across-time-zones

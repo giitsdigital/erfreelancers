@@ -6,7 +6,7 @@ line: Theme work, app clean-up and moving an existing shop across
 title: Shopify Freelancer in India for US, UK & EU Stores
 desc: Shopify freelancer in India for theme changes, new stores, app clean-up and moves from WooCommerce. What Shopify allows on each plan, explained before you pay.
 h1: Shopify freelancer in India
-lead: I set up Shopify stores, change themes and remove the apps you pay for and don't need. You keep the store account, and I work in it as a collaborator.
+lead: I'm a freelance Shopify developer. I set up stores, change themes and remove the apps you pay for and don't need. You keep the store account, and I work in it as a collaborator.
 form: yes
 topic: Online store
 related: ecommerce-freelancer-india, guides/shopify-or-woocommerce, work/keneth-global, guides/website-redesign-without-losing-google-traffic

@@ -4,7 +4,7 @@ nav: Gurgaon
 title: Website Freelancer in Gurgaon, India | Er. Rajeev
 desc: Er. Rajeev is a website freelancer based in Gurgaon (Gurugram), India. For overseas companies with a Gurgaon office and local firms who want one accountable person.
 h1: Website freelancer in Gurgaon, India
-lead: Gurgaon is where I live and work. If your company has people here, or you want a freelancer in the city where many foreign firms run their Indian offices, this page is for you.
+lead: I work in Gurgaon as both website designer and website developer, so one person answers for the whole job. If your company has people here, or you want a freelancer in the city where many foreign firms run their Indian offices, this page is for you.
 work: work/gd-goenka-signature-school
 form: yes
 related: work/moonlight-neurocare, work/gd-goenka-signature-school, freelancer-delhi, website-freelancer-india

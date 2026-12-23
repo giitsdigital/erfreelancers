@@ -6,7 +6,7 @@ line: Front ends, dashboards and fixing sites that search engines see as empty
 title: Next.js and React Freelancer in India | Er. Rajeev
 desc: Hire a Next.js and React freelancer in India for new builds, slow pages, SEO rendering problems and unfinished projects. Typed code, tests and clear handover.
 h1: Next.js and React freelancer in India
-lead: I build with React and Next.js when a project needs it, and I repair projects where the pages are slow, half finished or invisible to Google.
+lead: I'm a Next.js and React developer in India. I use them when a project needs it, and I repair projects where the pages are slow, half finished or invisible to Google.
 form: yes
 topic: Website
 ask: Send me the repository or the symptom

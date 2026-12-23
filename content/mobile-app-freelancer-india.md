@@ -6,7 +6,7 @@ line: iPhone and Android apps, from first screen to store release
 title: Mobile App Freelancer in India | iOS & Android
 desc: Er. Rajeev is a mobile app freelancer in India who builds and releases iPhone and Android apps for clients abroad, with the store accounts and code in your name.
 h1: Mobile app freelancer in India
-lead: I build iPhone and Android apps and take them through store release. You hold the developer accounts and the code from the first day.
+lead: As a freelance app developer, I build iPhone and Android apps and take them through store release. You hold the developer accounts and the code from the first day.
 work: work/bill4pe
 form: yes
 topic: Mobile app

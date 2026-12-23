@@ -4,7 +4,7 @@ nav: Delhi
 title: Freelancer in Delhi, India for Websites & Apps | Er. Rajeev
 desc: Looking for a freelancer in Delhi, India? Er. Rajeev works next door in Gurgaon on websites, apps and AI automation for exporters and overseas firms with people in the capital.
 h1: Freelancer in Delhi, India, for websites and apps
-lead: I'm based in Gurgaon, which borders Delhi. For exporters, trade offices and overseas firms with someone in the capital, I'm close enough to come to the table.
+lead: I'm a freelance web developer and app developer based in Gurgaon, which borders Delhi. For exporters, trade offices and overseas firms with someone in the capital, I'm close enough to come to the table.
 form: yes
 related: website-freelancer-gurgaon, ai-automation-freelancer-india, ecommerce-freelancer-india, guides/how-to-hire-a-freelancer-in-india
 ---

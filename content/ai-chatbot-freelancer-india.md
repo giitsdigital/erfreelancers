@@ -4,7 +4,7 @@ order: 15
 nav: AI chatbots
 line: Assistants that answer from your own documents and know when to stop
 title: AI Chatbot Freelancer in India | Er. Rajeev
-desc: Hire an AI chatbot freelancer in India to build an assistant that answers from your own documents, hands over to people and stays inside limits you set.
+desc: Hire a freelance AI chatbot developer in India to build an assistant that answers from your own documents, hands over to people and stays inside limits you set.
 h1: AI chatbot freelancer in India
 lead: I build website and internal assistants that answer from your documents, show where the answer came from and pass the conversation to a person when they don't know.
 work: work/gd-goenka-signature-school

@@ -6,7 +6,7 @@ line: One page for one advert, with a form that works and a result you can count
 title: Landing Page Freelancer in India for Google & Meta Ads
 desc: Landing page freelancer in India for Google and Meta campaigns: one message, fast loading, a tested form and conversion tracking that respects consent rules.
 h1: Landing page freelancer in India
-lead: If you pay for each click, the page it lands on decides what a customer costs you. I build single pages that repeat the promise of the advert and make the next step obvious.
+lead: If you pay for each click, the page it lands on decides what a customer costs you. I am the landing page designer and the developer, and I build single pages that repeat the promise of the advert and make the next step obvious.
 form: yes
 topic: Website
 ask: Tell me about the campaign
