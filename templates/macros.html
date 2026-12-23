@@ -1,4 +1,4 @@
-{% macro photo(cls='') %}<div class="photo {{ cls }}">{% if has_photo %}<img src="{{ asset('img/rajeev.jpg') }}" alt="Portrait of Er. Rajeev, freelancer in Gurgaon, India" width="800" height="960">{% else %}<img class="mark" src="{{ asset('img/icon.svg') }}" alt="" width="64" height="64">{% endif %}</div>{% endmacro %}
+{% macro scene(name) %}{% set a = art_of(name) %}<img class="art" src="{{ a.src }}" alt="{{ a.alt }}" width="{{ a.w }}" height="{{ a.h }}" loading="lazy">{% endmacro %}
 
 {% macro shot(w, eager=False) %}<img src="{{ asset('img/work/' ~ w.image) }}" alt="{{ w.alt }}" width="1000" height="{{ w.h or 604 }}"{% if not eager %} loading="lazy"{% endif %}>{% endmacro %}
 

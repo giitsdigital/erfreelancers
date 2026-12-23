@@ -1,19 +1,21 @@
 {% extends 'base.html' %}{% import 'macros.html' as m with context %}
 {% block main %}
-<section class="intro {{ p.kind }}{% if p.picture or p.kind == 'work' or p.photo %} pic{% endif %}"><div>
+<section class="intro {{ p.kind }}{% if p.picture or p.kind == 'work' %} pic{% endif %}"><div>
 <p class="crumb"><a href="{{ url('') }}">Er. Rajeev</a>{% if p.parent %} / <a href="{{ url(p.parent.slug) }}">{{ p.parent.nav }}</a>{% endif %}</p>
 <h1>{{ p.h1 }}</h1>
 <p class="lead">{{ p.lead }}</p>
+{% if p.byline %}<p class="byline">{{ p.byline }}</p>{% endif %}
 {% if p.kind in ('service','market','place') %}<p class="acts"><a class="btn big" href="#enquiry">Ask me about yours</a></p>{% endif %}
 {% if p.kind == 'work' %}<p class="acts"><a class="btn big" href="{{ p.link }}" rel="noopener">Open the live {{ p.linkword or 'site' }}</a></p>{% endif %}
 </div>
 {% if p.kind == 'work' %}<figure>{{ m.shot(p, True) }}</figure>
-{% elif p.photo %}{{ m.photo('large') }}
 {% elif p.picture %}{{ m.art(p, True) }}{% endif %}
 </section>
 {% if p.ruler %}<section class="band mist"><div class="split"><div><h2>{{ 'Your day and mine' if p.kind == 'page' else 'When we are both awake' }}</h2><p>The bars use today's clocks, so they stay right when yours change for summer.</p></div>{{ m.ruler(ruler(p.ruler)) }}</div></section>{% endif %}
 {% if p.flow %}<section class="band mist"><h2>One enquiry, from arrival to answer</h2><ol class="flow">{% for a, b in p.flow %}<li><b>{{ a }}</b><span>{{ b }}</span></li>{% endfor %}</ol></section>{% endif %}
 {% if p.slug == 'work' %}<section class="band"><div class="works all">{% for w in works %}<a href="{{ url(w.slug) }}">{{ m.shot(w) }}<b>{{ w.name }}</b><span>{{ w.line }}</span></a>{% endfor %}</div></section>{% endif %}
+{% if p.slug == 'work' %}<!--cases-->{% endif %}
+{% if p.hub %}<section class="band"><div class="works posts"><!--posts--></div></section>{% endif %}
 {% if p.slug == 'services' %}<section class="band">{{ m.tiles(groups.main) }}</section>
 <section class="band blue"><h2>Specialist jobs</h2>{{ m.board(groups.special) }}</section>
 <section class="band mist"><h2>Trades I have built for before</h2>{{ m.tiles(groups.trade) }}</section>{% endif %}

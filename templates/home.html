@@ -15,7 +15,7 @@
 <section class="band"><div class="head"><h2>Work you can open and check</h2><p>Three of my clients are in New York State. Some work was delivered with my company, PyTech Digital, and each page says so.</p></div>
 <div class="works">{% for w in works[:5] %}<a href="{{ url(w.slug) }}">{{ m.shot(w) }}<b>{{ w.name }}</b><span>{{ w.line }}</span></a>{% endfor %}</div>
 <p><a class="plain" href="{{ url('work') }}">All projects</a></p></section>
-<section class="band mist"><div class="split me">{{ m.photo() }}<div class="prose">{{ p.html|safe }}</div></div></section>
-<!--prices--><section class="band"><h2>Read before you hire anyone</h2><div class="list">{% for x in guides[:3] %}<a href="{{ url(x.slug) }}">{{ m.art(x, thumb=True) }}<div><b>{{ x.h1 }}</b><span>{{ x.lead }}</span></div></a>{% endfor %}</div></section>
+<section class="band mist"><div class="split me">{{ m.scene('line') }}<div class="prose">{{ p.html|safe }}</div></div></section>
+<!--latest--><!--prices--><section class="band"><h2>Read before you hire anyone</h2><div class="list">{% for x in guides[:3] %}<a href="{{ url(x.slug) }}">{{ m.art(x, thumb=True) }}<div><b>{{ x.h1 }}</b><span>{{ x.lead }}</span></div></a>{% endfor %}</div></section>
 <section class="band ask" id="enquiry"><div class="split"><div><h2>Start with a short note</h2><p>You don't need a specification. Write what is wrong or missing today and what a good result would look like. I will reply with questions, or tell you honestly if I am not the right person.</p></div>{{ m.form() }}</div></section>
 {% endblock %}

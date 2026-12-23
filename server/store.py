@@ -1,6 +1,7 @@
 """Settings, guides and enquiries in SQLite, and the pages built from them."""
 import hashlib, html, json, os, pathlib, re, sqlite3
 import markdown
+import posts
 
 ROOT = pathlib.Path(os.environ.get("SITE_DIR", pathlib.Path(__file__).parent.parent / "site")).resolve()
 DATA = pathlib.Path(os.environ.get("DATA_DIR", "/data"))
@@ -18,7 +19,7 @@ def db():
 def setup():
     with db() as con: con.executescript("""create table if not exists enquiries(id integer primary key, at text default (datetime('now')), name text, email text, country text, need text, message text, emailed integer default 0);
         create table if not exists settings(key text primary key, value text not null);
-        create table if not exists guides(id integer primary key, slug text unique not null, title text, h1 text, descr text, lead text, body text, art text, live integer default 0, born text, updated text);""")
+        create table if not exists guides(id integer primary key, slug text unique not null, title text, h1 text, descr text, lead text, body text, art text, live integer default 0, born text, updated text);""" + posts.TABLE)
     load()
 
 def load():
@@ -37,6 +38,7 @@ def backup():
     folder.mkdir(exist_ok=True)
     with sqlite3.connect(DATA / "enquiries.db", timeout=10) as con: con.execute("vacuum into ?", (str(new),))
     for f in sorted(folder.glob("*.db"))[:-7]: f.unlink()
+    posts.tidy()
 
 # ---- reading what the owner pasted: a bare code or the whole snippet both work
 def read_phone(t):
@@ -104,9 +106,9 @@ def dress(t):
     said = ([f"call {contact['phone']}"] if "phone" in contact else []) + ([f"message me on {contact['wa']}"] if "wa" in contact else [])
     t = t.replace("<!--phone-->", ", or " + ", or ".join(said) if said else "").replace("<!--phone-lines-->", "".join("<br>" + v for v in contact.values()))
     t = t.replace("<!--booking-->", f'<a class="plain" href="{e(S["booking"])}" rel="noopener">Book a call instead</a>' if S["booking"] else "")
-    links = [(n, S[k]) for k, n in (("linkedin", "LinkedIn"), ("github", "GitHub")) if S[k]]
-    t = t.replace("<!--profiles-->", "".join(f'<br><a href="{e(u)}" rel="me noopener">{n}</a>' for n, u in links))
-    if links: t = t.replace(f'"email": "{EMAIL}"', f'"sameAs": {json.dumps([u for _, u in links])}, "email": "{EMAIL}"')
+    t = t.replace("<!--profiles-->", f'<br><a href="{e(S["github"])}" rel="me noopener">GitHub</a>' if S["github"] else "")
+    # LinkedIn stands in one place only, just above the footer. The owner asked for that.
+    t = t.replace("<!--linkedin-->", f'<p class="linkedin"><a href="{e(S["linkedin"])}" rel="me noopener">Connect with me on LinkedIn</a></p>' if S["linkedin"] else "")
     prices = "".join(f"<tr><td>{n}</td><td>{e(S[k])}</td></tr>" for k, n in PRICES if S[k])
     t = t.replace("<!--prices-->", f'<section class="band mist"><div class="split"><div><h2>Where my prices start</h2><p>You get a fixed quote for your own project before you pay anything.</p></div><div class="scroll"><table><thead><tr><th>Work</th><th>From</th></tr></thead><tbody>{prices}</tbody></table></div></div></section>' if prices else "")
     if S["phone"]: t = t.replace(f'"email": "{EMAIL}"', f'"email": "{EMAIL}", "telephone": {json.dumps(S["phone"])}')
@@ -124,9 +126,9 @@ def dress(t):
     return t
 
 # ---- guides written in the admin
-def body_html(text):
+def body_html(text, breaks=False):
     text = re.sub(r"<(?!https?://)", "&lt;", text.replace("\r\n", "\n"))
-    out = markdown.markdown(text, extensions=["tables", "sane_lists"])
+    out = markdown.markdown(text, extensions=["tables", "sane_lists"] + ["nl2br"] * breaks)
     out = re.sub(r"""(href|src)="(?!https?://|/|#|mailto:)[^"]*\"""", r'\1="#"', out)
     out = re.sub(r"<(/?)h1>", r"<\1h2>", out)
     return out.replace("<table>", '<div class="scroll"><table>').replace("</table>", "</table></div>")
@@ -150,11 +152,12 @@ def page(path):
     f = ROOT / path; text = None; own = re.fullmatch(r"guides/([a-z0-9-]+)/index\.html", path)
     if f.is_file(): text = f.read_text()
     elif own: text = next((guide_page(g) for g in live_guides() if g["slug"] == own[1]), None)
+    else: text = posts.page(path)
     if text is None: return None
     e = html.escape
     if path == "guides/index.html": text = text.replace("<!--guides-->", "".join(f'<a href="/guides/{g["slug"]}/"><img class="art" src="/static/img/art/{e(g["art"])}.svg" alt="" width="480" height="320" loading="lazy"><div><b>{e(g["h1"])}</b><span>{e(g["lead"])}</span></div></a>' for g in live_guides()))
-    elif path == "sitemap.xml": text = text.replace("</urlset>", "".join(f"<url><loc>{URL}/guides/{g['slug']}/</loc><lastmod>{g['updated']}</lastmod></url>\n" for g in live_guides()) + "</urlset>")
-    elif path == "llms.txt": text = text.replace(EMAIL, S["email"]) + "".join(f"- [{g['h1']}]({URL}/guides/{g['slug']}/): {g['descr']}\n" for g in live_guides())
-    if path.endswith(".html"): text = dress(text)
+    elif path == "sitemap.xml": text = text.replace("</urlset>", "".join(f"<url><loc>{URL}/guides/{g['slug']}/</loc><lastmod>{g['updated']}</lastmod></url>\n" for g in live_guides()) + posts.sitemap() + "</urlset>")
+    elif path == "llms.txt": text = text.replace(EMAIL, S["email"]) + "".join(f"- [{g['h1']}]({URL}/guides/{g['slug']}/): {g['descr']}\n" for g in live_guides()) + posts.llms()
+    if path.endswith(".html"): text = dress(posts.fill(text, path))
     pages[path] = text
     return text

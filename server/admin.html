@@ -2,9 +2,9 @@
 {% macro line(name, label, help, value, type='text') %}<label>{{ label }}<small>{{ help }}</small><input name="{{ name }}" value="{{ value or '' }}" type="{{ type }}" autocomplete="off"></label>{% endmacro %}
 {% macro key() %}<input type="hidden" name="csrf" value="{{ csrf }}">{% endmacro %}
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Admin | Er. Rajeev</title><link rel="icon" href="/static/img/icon.svg"><link rel="stylesheet" href="/static/admin.css"></head><body>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Admin | Er. Rajeev</title><link rel="icon" href="/static/img/icon.svg"><link rel="stylesheet" href="/static/admin.css?v={{ version('admin.css') }}">{% if script %}<script src="/static/admin.js?v={{ version('admin.js') }}" defer></script>{% endif %}</head><body>
 <header><img src="/static/img/logo.svg" alt="Er. Rajeev" height="40">
-{% if view == 'first' %}<form method="post" action="/admin/logout">{{ key() }}<button class="quiet">Sign out</button></form>{% elif view not in ('login', 'error') %}<nav>{% for link, name, on in (('/admin/', 'Enquiries', 'enquiries'), ('/admin/guides', 'Guides', 'guides guide'), ('/admin/settings', 'Settings', 'settings')) %}<a href="{{ link }}"{% if view in on.split() %} aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}<a href="/" target="_blank" rel="noopener">Open the site</a></nav>
+{% if view == 'first' %}<form method="post" action="/admin/logout">{{ key() }}<button class="quiet">Sign out</button></form>{% elif view not in ('login', 'error') %}<nav>{% for link, name, on in (('/admin/', 'Enquiries', 'enquiries'), ('/admin/blog', 'Blog', 'blog'), ('/admin/case-studies', 'Case studies', 'case-studies'), ('/admin/guides', 'Guides', 'guides guide'), ('/admin/settings', 'Settings', 'settings')) %}<a href="{{ link }}"{% if view in on.split() or kind == on %} aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}<a href="/" target="_blank" rel="noopener">Open the site</a></nav>
 <form method="post" action="/admin/logout">{{ key() }}<button class="quiet">Sign out</button></form>{% endif %}</header>
 <main>
 {% macro problem() %}{% if error %}<p class="bad" role="alert">{{ error }}</p>{% endif %}{% endmacro %}
@@ -49,6 +49,43 @@
 {% if g.id %}<div class="row left end"><label class="tick"><input type="checkbox" name="sure" value="yes"> I am sure</label><button name="do" value="delete" class="danger">Delete</button></div>{% endif %}
 </form>
 
+{% elif view == 'posts' %}
+<div class="row"><h1>{{ k.name }}</h1><a class="btn" href="/admin/{{ kind }}/new">Write a new {{ k.one }}</a></div>
+<p class="note">{% if kind == 'blog' %}यहाँ से blog post लिखिए। हर पोस्ट में एक ऐसे सवाल का जवाब दीजिए जो client सच में पूछते हैं।{% else %}यहाँ से असली project की कहानी लिखिए: क्या दिक्कत थी, आपने क्या किया, और क्या नतीजा निकला। Client का नाम उनसे पूछकर ही लिखिए।{% endif %} पहली पोस्ट publish होते ही {{ k.name }} का link वेबसाइट के menu में अपने आप आ जाता है।</p>
+{% for p in rows %}<article class="card row"><div><h2><a href="/admin/{{ kind }}/{{ p.id }}">{{ p.h1 }}</a></h2><p class="meta">{{ p.born or 'not published' }} · changed {{ p.updated }}{% if p.live %} · <a href="/{{ kind }}/{{ p.slug }}/" target="_blank" rel="noopener">open</a>{% endif %}</p></div><b class="{{ 'on' if p.live else 'off' }}">{{ 'Live' if p.live else 'Draft' }}</b></article>
+{% else %}<p class="card">अभी कुछ नहीं लिखा है। ऊपर वाले बटन से शुरू कीजिए।</p>{% endfor %}
+
+{% elif view == 'post' %}
+{% macro rich(name, label, help, rows) %}<div class="rich"><label for="t-{{ name }}">{{ label }}<small>{{ help }}</small></label><div class="tools" hidden><button type="button" data-do="heading">Heading</button><button type="button" data-do="bold">Bold</button><button type="button" data-do="list">List</button><button type="button" data-do="link">Link</button></div><textarea id="t-{{ name }}" name="{{ name }}" rows="{{ rows }}"{% if at and at[0] == name %} autofocus data-at="{{ at[1] }}"{% endif %}>
+{{ p[name] or '' }}</textarea></div>{% endmacro %}
+<h1>{{ 'Edit' if p.id else 'New' }} {{ k.one }}</h1>{{ problem() }}
+{% if saved %}<p class="good" role="status">{% if saved == 'live' %}Live हो गया। <a href="/{{ kind }}/{{ p.slug }}/" target="_blank" rel="noopener">पेज खोलिए</a>{% else %}Draft सेव हो गया। Visitor को नहीं दिखता।{% endif %}</p>
+{% elif unsaved and not error %}<p class="good" role="status">फ़ोटो जुड़ गई। अभी सेव नहीं हुआ है, आखिर में Publish या Save draft दबाइए।</p>{% endif %}
+<form method="post" action="/admin/{{ kind }}/{{ p.id }}" enctype="multipart/form-data" class="card" id="write"{% if unsaved %} data-unsaved="1"{% endif %}>{{ key() }}<input type="hidden" name="at">
+{{ line('h1', 'Heading', 'पोस्ट का नाम, अंग्रेज़ी में' if kind == 'blog' else 'जैसे: Online booking for a dental clinic in Leeds', p.h1) }}
+{{ line('lead', 'Short summary', 'एक-दो वाक्य। हेडिंग के नीचे और list में दिखता है।', p.lead) }}
+<fieldset><legend>Cover photo</legend>{% if p.cover %}<img class="now" src="/media/{{ p.cover }}" alt="" width="240"><input type="hidden" name="cover" value="{{ p.cover }}"><label class="tick"><input type="checkbox" name="nocover" value="1"> यह फ़ोटो हटा दें</label>{% endif %}
+<label>{{ 'दूसरी फ़ोटो चुनिए' if p.cover else 'फ़ोटो चुनिए' }}<small>न डालें तो एक तैयार चित्र लगेगा</small><input type="file" name="coverfile" accept="image/jpeg,image/png,image/webp"></label>
+{{ line('cover_alt', 'Photo में क्या है', 'अंग्रेज़ी में कुछ शब्द, Google Images के लिए', p.cover_alt) }}</fieldset>
+{% if kind == 'case-studies' %}
+<div class="two">{{ line('client', 'Client name', 'नाम न बताना हो तो खाली छोड़ दीजिए', p.client) }}{{ line('sector', 'Sector', 'जैसे Clinic, New York', p.sector) }}</div>
+{{ line('link', 'Live link', 'Project का link, हो तो', p.link) }}
+{{ rich('problem', 'The problem', 'Client को क्या दिक्कत थी', 6) }}
+{{ rich('work', 'What I did', 'आपने क्या बनाया और कैसे', 10) }}
+{{ rich('result', 'The result', 'क्या बदला। सिर्फ वही number लिखिए जो सच हो।', 6) }}
+{{ rich('body', 'More details', 'चाहें तो, नहीं तो खाली छोड़िए', 6) }}
+{% else %}{{ rich('body', 'Text', 'यहाँ पूरी पोस्ट लिखिए', 18) }}{% endif %}
+<fieldset><legend>Text के बीच में फ़ोटो</legend>
+{% if kind == 'case-studies' %}<label>किस हिस्से में<select name="part">{% for v, n in (('work', 'What I did'), ('problem', 'The problem'), ('result', 'The result'), ('body', 'More details')) %}<option value="{{ v }}"{% if at and at[0] == v %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>{% endif %}
+<div class="two"><label>फ़ोटो<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>{{ line('photo_alt', 'इसमें क्या है', 'अंग्रेज़ी में कुछ शब्द', '') }}</div>
+<button name="do" value="photo" class="quiet">Add photo</button><p class="meta">जहाँ आप लिख रहे थे वहीं जुड़ेगी।</p></fieldset>
+<details class="more"{% if error %} open{% endif %}><summary>Google title, description, address और तारीख (खाली छोड़ेंगे तो अपने आप बनेंगे)</summary>
+{{ line('title', 'Google title', '70 अक्षर तक', p.title) }}{{ line('descr', 'Google description', '180 अक्षर तक', p.descr) }}
+<div class="two">{{ line('slug', 'Address', 'पहली बार publish होने के बाद नहीं बदलता', p.slug) }}<label>Date<small>खाली = आज</small><input type="date" name="date" max="{{ today }}" value="{{ p.date or p.born or '' }}"></label></div></details>
+<div class="row left"><button name="do" value="publish">{{ 'Save and keep live' if p.live else 'Publish' }}</button><button name="do" value="draft" class="quiet">{{ 'Take offline, keep as draft' if p.live else 'Save draft' }}</button>{% if p.id %}<a href="/admin/{{ kind }}/{{ p.id }}/preview" target="_blank" rel="noopener">Preview the saved version</a>{% endif %}</div>
+{% if p.id %}<div class="row left end"><label class="tick"><input type="checkbox" name="sure" value="yes"> I am sure</label><button name="do" value="delete" class="danger">Delete</button></div>{% endif %}
+</form>
+
 {% elif view == 'settings' %}
 <h1>Settings</h1>
 <p class="note">खाली छोड़ी हुई चीज़ वेबसाइट पर कहीं नहीं दिखती। Save करते ही पूरी साइट पर बदल जाता है।</p>
@@ -57,7 +94,7 @@
 <div class="two">{{ line('phone', 'Phone number', '+91 के साथ लिखिए। खाली = कहीं नहीं दिखेगा।', v.phone, 'tel') }}{{ line('whatsapp', 'WhatsApp number', 'चाहें तो अलग नंबर, +91 के साथ', v.whatsapp, 'tel') }}</div>
 {{ line('email', 'Email', 'पूरी साइट पर यही ईमेल दिखेगा', v.email, 'email') }}
 {{ line('booking', 'Call booking link', 'Calendly या Google Calendar का booking link। फ़ॉर्म के पास "Book a call" दिखेगा।', v.booking) }}
-<div class="two">{{ line('linkedin', 'LinkedIn', 'विदेशी client सबसे पहले यही देखते हैं', v.linkedin) }}{{ line('github', 'GitHub', 'चाहें तो', v.github) }}</div><button>Save</button></form>
+<div class="two">{{ line('linkedin', 'LinkedIn', 'हर पेज पर footer से ठीक पहले दिखता है। हटाना हो तो खाली कीजिए।', v.linkedin) }}{{ line('github', 'GitHub', 'चाहें तो', v.github) }}</div><button>Save</button></form>
 <form method="post" action="/admin/settings/prices#prices" class="card" id="prices"><h2>Starting prices</h2>{{ told('prices') }}{{ key() }}
 <p class="note">तीनों currency में लिखिए, जैसे $900 / £700 / €800। जो खाली है वह नहीं दिखेगा। यह Services, Home और Cost वाले पेज पर आता है।</p>
 <div class="two">{{ line('price_web', 'Website', 'से शुरू', v.price_web) }}{{ line('price_app', 'Mobile app', 'से शुरू', v.price_app) }}{{ line('price_ai', 'AI automation', 'से शुरू', v.price_ai) }}{{ line('price_shop', 'Online store', 'से शुरू', v.price_shop) }}</div><button>Save</button></form>

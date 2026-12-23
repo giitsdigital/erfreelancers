@@ -77,7 +77,13 @@ def load():
         p["order"] = int(p.get("order", 99)); p["body"] = body; pages[p["slug"]] = p
     return pages
 
+# Lists for what the owner writes in the admin. They go live with the first post.
+HUBS = {"blog": {"nav": "Blog", "title": "Blog: Websites, Apps and AI Automation | Er. Rajeev", "desc": "Short, practical posts by Er. Rajeev, a freelancer in India, about websites, mobile apps, SEO and AI automation for small businesses.", "h1": "Blog", "lead": "What I learn while building websites, apps and automation for clients, written down so you can use it."},
+        "case-studies": {"nav": "Case studies", "title": "Case Studies: Websites, Apps and AI | Er. Rajeev", "desc": "Projects by Er. Rajeev, a freelancer in India, told from start to finish: what the client needed, what was built and what changed afterwards.", "h1": "Case studies", "lead": "What the client needed, what I built and what changed afterwards."}}
+for k, v in HUBS.items(): v.update(slug=k, path=f"/{k}/", kind="page", hub=True, html="", form="yes", related=[])
+
 def url(slug):
+    if slug in HUBS: return HUBS[slug]["path"]
     if slug not in PAGES: raise SystemExit(f"Link to a page that does not exist: {slug}")
     return ("#" + (slug.replace("/", "--") or "home")) if PREVIEW else PAGES[slug]["path"]
 
@@ -94,8 +100,7 @@ def schema(p):
         graph.append({"@type": "Person", **me, "name": "Rajeev", "alternateName": "Er. Rajeev", "honorificPrefix": "Er.", "jobTitle": "Freelance engineer", "url": base + "/", "email": S["email"],
             "description": PAGES[""]["desc"], "address": {"@type": "PostalAddress", "addressLocality": "Gurugram", "addressRegion": "Haryana", "addressCountry": "IN"},
             "worksFor": {"@type": "Organization", "name": "PyTech Digital", "url": "https://pytechdigital.com"}, "knowsLanguage": ["en", "hi"],
-            "knowsAbout": ["Website development", "Mobile app development", "AI automation", "Ecommerce", "WordPress", "SEO"],
-            **({"image": base + "/static/img/rajeev.jpg"} if HAS_PHOTO else {})})
+            "knowsAbout": ["Website development", "Mobile app development", "AI automation", "Ecommerce", "WordPress", "SEO"]})
     if p["slug"] == "": graph.append({"@type": "WebSite", "@id": base + "/#site", "url": base + "/", "name": "Er. Rajeev", "alternateName": "ER Freelancers", "publisher": me, "inLanguage": "en"})
     here = base + p["path"]
     if p["kind"] in ("service", "market", "place"):
@@ -108,7 +113,6 @@ def schema(p):
         graph.append({"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": "Er. Rajeev" if not q["slug"] else q["nav"], "item": base + q["path"]} for i, q in enumerate(trail)]})
     return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
 
-HAS_PHOTO = (STATIC / "img/rajeev.jpg").exists()
 PAGES = load()
 for p in PAGES.values():
     if p["kind"] == "work": p.setdefault("nav", p["name"])
@@ -125,7 +129,7 @@ for p in PAGES.values(): p["html"] = render_body(p); p["picture"] = art(p["art"]
 
 env = jinja2.Environment(loader=jinja2.FileSystemLoader(ROOT / "templates"), autoescape=lambda n: True, trim_blocks=True, undefined=jinja2.StrictUndefined if False else jinja2.Undefined)
 w, h = map(float, re.search(r'viewBox="0 0 (\S+) (\S+)"', (STATIC / "img/logo.svg").read_text()).groups())
-env.globals.update(world=world(), s=S, url=url, asset=asset, ruler=ruler, has_photo=HAS_PHOTO, logo_w=int(w), services=by("service"), groups={g: [p for p in by("service") if p["group"] == g] for g in ("main", "special", "trade")}, markets=by("market"), places=by("place"), guides=by("guide"), works=works,
+env.globals.update(world=world(), s=S, url=url, asset=asset, ruler=ruler, art_of=art, logo_w=int(w), services=by("service"), groups={g: [p for p in by("service") if p["group"] == g] for g in ("main", "special", "trade")}, markets=by("market"), places=by("place"), guides=by("guide"), works=works,
                    nav=[(x, PAGES[x]["nav"]) for x in ("services", "work", "how-i-work", "guides", "about")])
 
 def render(p):
@@ -145,6 +149,10 @@ def build():
     blank = {"slug": "guides/%%SLUG%%", "path": "/guides/%%SLUG%%/", "kind": "guide", "parent": PAGES["guides"], "nav": "", "title": "%%TITLE%%", "desc": "%%DESC%%", "h1": "%%H1%%", "lead": "%%LEAD%%", "html": "%%BODY%%", "form": "yes",
              "related": [PAGES[x] for x in ("services", "work", "how-i-work", "guides")], "picture": {"src": "/static/img/art/%%ART%%.svg", "alt": "%%ALT%%", "w": 480, "h": 320}}
     (out / "_admin/guide.html").write_text(render(blank).replace(schema(blank), "%%SCHEMA%%"))
+    for k, hub in HUBS.items():
+        post = {"slug": k + "/%%SLUG%%", "path": f"/{k}/%%SLUG%%/", "kind": "post", "parent": hub, "nav": "", "title": "%%TITLE%%", "desc": "%%DESC%%", "h1": "%%H1%%", "lead": "%%LEAD%%", "html": "%%BODY%%", "form": "yes", "byline": "%%BYLINE%%", "og": "%%OG%%",
+                "related": [PAGES[x] for x in ("services", "work", "how-i-work", "guides")], "picture": {"src": "%%PIC%%", "alt": "%%ALT%%", "w": "%%W%%", "h": "%%H%%"}}
+        (out / f"_admin/{k}.html").write_text(render(post).replace(schema(post), "%%SCHEMA%%")); (out / f"_admin/{k}-list.html").write_text(render(hub))
     (out / "_admin/art.json").write_text(json.dumps({k: v for k, v in ART.items() if k.startswith("g-")}))
     order = [PAGES[""], *by("service"), *by("market"), *by("place"), *[p for p in by("page") if p["slug"]], *works, *by("guide")]
     assert len(order) == len(PAGES)
@@ -159,7 +167,7 @@ def preview(out):
     import base64
     out = pathlib.Path(out); shutil.rmtree(out, ignore_errors=True); (out / "img").mkdir(parents=True)
     [shutil.copytree(STATIC / "img" / d, out / "img" / d) for d in ("work", "art")]
-    for f in ("logo.svg", "icon.svg", "logo-light.svg", "rajeev.jpg", "rajeev-sun.webp", "map-night.svg", "map-day.svg"):
+    for f in ("logo.svg", "icon.svg", "logo-light.svg", "hero.svg", "map-night.svg", "map-day.svg"):
         if (STATIC / "img" / f).exists(): shutil.copy(STATIC / "img" / f, out / "img" / f)
     font = "data:font/woff2;base64," + base64.b64encode((STATIC / "fonts/anek-latin.woff2").read_bytes()).decode()
     css = (STATIC / "site.css").read_text().replace("fonts/anek-latin.woff2", font).replace("fonts/gabarito.woff2", "data:font/woff2;base64," + base64.b64encode((STATIC / "fonts/gabarito.woff2").read_bytes()).decode())

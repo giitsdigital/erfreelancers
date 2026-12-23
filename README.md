@@ -30,7 +30,7 @@ SMTP_PASSWORD=
 
 Comments after a value are only for this page: leave them out of the real file.
 
-The app copies its database to `/data/backups` once a day and keeps seven copies. For a copy off the server, take the `enquiries` volume (`/data/enquiries.db`). It holds enquiries, settings and guides written in the admin. Keep it when updating the app.
+The app copies its database to `/data/backups` once a day and keeps seven copies. For a copy off the server, take the `enquiries` volume (`/data/enquiries.db`). It holds enquiries, settings and everything written in the admin. The photos are in `/data/media` in the same volume and are not part of the daily copies, so copy that folder too. Keep it when updating the app.
 
 Caddy must pass the original `Host` (its default) and `X-Forwarded-Proto`, because the admin checks both. Run one process only: sign-ins and limits are kept in memory.
 
@@ -44,6 +44,7 @@ docker restart erfreelancers-app
 ```
 
 - **Enquiries:** read, delete, download as CSV. Without SMTP settings they are saved here and no email is sent.
+- **Blog** and **Case studies:** write, add photos, preview, publish. Lists, menu links, the home page, sitemap.xml and llms.txt fill themselves. Until the first post is live, /blog/ and /case-studies/ do not exist and no link points to them. Photos are resized, stripped of location data and kept in `/data/media`; a photo that nothing uses is removed after a week.
 - **Guides:** write, preview, publish. A published guide appears on /guides/, in sitemap.xml and in llms.txt.
 - **Settings:** phone, WhatsApp, email, call booking link, LinkedIn, GitHub, starting prices, Search Console, Google Ads and conversion label, Analytics, Meta domain and Pixel, chat and other scripts. Whole snippets can be pasted. An empty field shows nothing on the site.
 
@@ -53,7 +54,7 @@ Ads, analytics, chat and other scripts load only after a visitor presses Accept.
 
 Text is in `content/`, one file for each page. Name, email and working hours are in `site.json`.
 
-- Photo: `static/img/rajeev-sun.webp` (home page, transparent, 720 x 896), `rajeev.jpg` (800 x 960) and `rajeev-small.jpg` (256 x 256).
+- The owner does not want a photo of themselves on the site. The home page picture is `static/img/hero.svg` and the picture for shared links is `static/img/og.png`. LinkedIn is linked in one place only, just above the footer.
 - After any change: `pip install -r requirements-build.txt`, then `python build.py`. Set `updated: YYYY-MM-DD` in a page when its text really changes, so the sitemap stays truthful.
 - Pictures: `tools/scenes.py` draws the moving illustrations in `static/img/art/`, and `art.json` holds their descriptions.
 - Tests: `python test_site.py`

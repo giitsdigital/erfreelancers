@@ -32,6 +32,7 @@ for u in urls:
     assert f'<link rel="canonical" href="https://erfreelancers.com{u}">' in h and 'name="robots"' not in h, u
     assert all("alt" in i and i.get("width") for i in p.imgs), u
     assert set(re.findall(r"tel:(\S+?)\"|wa\.me/(\d+)", h)) == {("+919711623561", ""), ("", "919711623561")}, f"phone number: {u}"
+    assert h.count("linkedin.com") == 1 and 'LinkedIn</a></p><footer' in h and "/img/rajeev" not in h and 'href="/blog/' not in h, f"LinkedIn or photo: {u}"
     json.loads(re.search(r'ld\+json">(.*?)</script>', h, re.S)[1])
     for l in [x for x in p.links if x.startswith("/")] + [i["src"] for i in p.imgs]:
         assert c.get(l).status_code == 200, (u, l)
@@ -42,7 +43,7 @@ assert set(urls) <= linked, set(urls) - linked
 sim = sorted(((len(words[a] & words[b]) / min(len(words[a]), len(words[b])), a, b) for a, b in combinations(urls, 2)), reverse=True)[:3]
 print("  most alike:", [(round(s, 2), a, b) for s, a, b in sim]); 
 
-for u, code in {"/nope/": 404, "/india/pune/": 410, "/locations/france/paris/": 410, "/freelance-crm-developer/india/delhi/": 410, "/blog/x/": 410, "/404.html": 404, "/../server/app.py": 404, "/%2e%2e/server/app.py": 404, "/thanks/": 200, "/llms.txt": 200, "/robots.txt": 200, "/favicon.ico": 200}.items():
+for u, code in {"/nope/": 404, "/india/pune/": 410, "/locations/france/paris/": 410, "/freelance-crm-developer/india/delhi/": 410, "/blog/x/": 410, "/blog/": 404, "/case-studies/": 404, "/static/img/rajeev.jpg": 404, "/media/x.webp": 404, "/_admin/blog.html": 404, "/404.html": 404, "/../server/app.py": 404, "/%2e%2e/server/app.py": 404, "/thanks/": 200, "/llms.txt": 200, "/robots.txt": 200, "/favicon.ico": 200}.items():
     assert c.get(u).status_code == code, (u, c.get(u).status_code)
 for a, b in server.OLD["redirect"].items():
     r = c.get(a); assert r.status_code == 301 and c.get(r.headers["location"]).status_code == 200, a
@@ -88,7 +89,7 @@ assert post("/admin/settings/scripts", {"chat": bad, "password": "no"}).status_c
 h = home(); assert bad not in h and json.loads(re.search(r'id="tag-settings">(.*?)</script>', h)[1])["chat"] == bad and "Settings" in get("/admin/settings").text
 assert post("/admin/settings/contact", {"linkedin": "https://evil.example/x"}).status_code == 422 and post("/admin/settings/prices", {"price_web": "cheap"}).status_code == 422
 assert post("/admin/settings/contact", {"booking": "https://calendly.com/x/30min", "linkedin": "linkedin.com/in/x"}).status_code == 303 and post("/admin/settings/prices", {"price_web": "$900 / £700 / €800"}).status_code == 303
-h = home(); assert "calendly.com/x/30min" in h and '"sameAs": ["https://linkedin.com/in/x"]' in h and "$900 / £700 / €800" in h and "One AI automation" not in h and "$900" in c.get("/services/").text
+h = home(); assert "calendly.com/x/30min" in h and h.count("linkedin.com/in/x") == 1 and "sameAs" not in h and "$900 / £700 / €800" in h and "One AI automation" not in h and "$900" in c.get("/services/").text
 for part in ("contact", "google", "meta", "prices"): assert post(f"/admin/settings/{part}", {}).status_code == 303
 assert post("/admin/settings/scripts", {"password": PW}).status_code == 303 and "tel:" not in home() and "rajeev@pytechdigital.com" in home() and "tag-settings" not in home() and "Where my prices start" not in home() and "calendly" not in home() and "linkedin.com" not in home()
 g = {"h1": "How do I test <this> guide?", "title": "A test guide title for the site", "descr": "A description that is long enough to pass the length check in the admin, more or less.", "lead": "Short answer.", "art": "g-app", "slug": "", "body": "## Part\n\n<script>x</script> [bad](javascript:alert(1)) **bold** " + "useful words " * 120}
@@ -100,6 +101,35 @@ h = c.get(u).text; assert "<script>x" not in h and "javascript:" not in h and "%
 assert u in c.get("/sitemap.xml").text and u in c.get("/guides/").text and u in c.get("/llms.txt").text and c.get(u[:-1]).status_code == 301
 assert post(gid, {"do": "delete"}).status_code == 422 and post(gid, {"do": "delete", "sure": "yes"}).status_code == 303 and c.get(u).status_code == 404
 assert c.get("/_admin/guide.html").status_code == 404 and c.get("/", headers={"If-None-Match": c.get("/").headers["etag"]}).status_code == 304
+# blog and case studies
+import io; from PIL import Image
+def shot(fmt="JPEG", size=(3000, 2000)):
+    b = io.BytesIO(); im = Image.new("RGB", size, "#3340c9"); ex = im.getexif(); ex[0x0112] = 6; ex[0x010E] = "private place"; im.save(b, fmt, **({"exif": ex} if fmt == "JPEG" else {})); return b.getvalue()
+up = lambda u, d, files=None: c.post(u, data={"csrf": csrf(), **d}, files=files or {"photo": ("", b"")}, headers=H)
+ED = get("/admin/blog/new"); assert "script-src 'self'" in ED.headers["content-security-policy"] and "script-src" not in get("/admin/blog").headers["content-security-policy"] and get("/admin/nothing").status_code == 404
+long = "Useful sentence about real work. " * 40
+b = {"h1": "How long does a small website take?", "lead": "Usually a few weeks.", "body": "First line\nsecond line <script>x</script>\n\nLast part. " + long}
+assert up("/admin/blog/0", {**b, "body": "short", "do": "publish"}).status_code == 422 and up("/admin/blog/0", {**b, "h1": "वेबसाइट", "do": "draft"}).status_code == 422 and up("/admin/blog/0", {**b, "date": "2999-01-01", "do": "draft"}).status_code == 422
+assert up("/admin/blog/0", {**b, "do": "photo"}, {"photo": ("a.jpg", b"not a picture", "image/jpeg")}).status_code == 422
+r = up("/admin/blog/0", {**b, "do": "photo", "at": "15", "photo_alt": "A [desk]"}, {"photo": ("a.jpg", shot(), "image/jpeg"), "coverfile": ("c.png", shot("PNG"), "image/png")}); assert r.status_code == 200 and "data-unsaved" in r.text
+import html as H_; body = H_.unescape(re.search(r'name="body"[^>]*>\n(.*?)</textarea>', r.text, re.S)[1]); cover = re.search(r'name="cover" value="(.*?)"', r.text)[1]; pic = re.search(r"/media/(\S+?)\)", body)[1]
+assert "x</script>\n\n![A  desk](/media/" in body and "-1067x1600.webp" in pic, (body[:90], pic)
+im = c.get(f"/media/{pic}"); assert im.headers["content-type"] == "image/webp" and b"private place" not in im.content and "immutable" in im.headers["cache-control"]
+r = up("/admin/blog/0", {**b, "body": body, "cover": cover, "do": "draft"}); pid = r.headers["location"].split("?")[0]; u = "/blog/how-long-does-a-small-website-take/"
+assert c.get(u).status_code == 410 and c.get("/blog/").status_code == 404 and "/blog/" not in home() + c.get("/sitemap.xml").text and "How long" in get(pid + "/preview").text
+assert up(pid, {**b, "body": body, "cover": cover, "do": "publish", "date": "2026-12-01"}).headers["location"].endswith("live")
+h = c.get(u).text; p = P(); p.feed(h); assert "<script>x" not in h and "%%" not in h and "<br" in h and p.h1 == 1 and "1 December 2026" in h and all(i.get("width") and "alt" in i for i in p.imgs) and f"{cover[:-5]}.jpg" in h and h.count('aria-current="page"') + h.count("aria-current=page") == 2
+j = json.loads(re.search(r'ld\+json">(.*?)</script>', h, re.S)[1])["@graph"][0]; assert j["@type"] == "BlogPosting" and j["datePublished"] == "2026-12-01" and c.get(j["image"].removeprefix("https://erfreelancers.com")).headers["content-type"] == "image/jpeg"
+for x in ("/", "/blog/", "/sitemap.xml", "/llms.txt"): assert u in c.get(x).text, x
+assert '<a href="/blog/"' in c.get("/about/").text and "/case-studies/" not in home()
+s = {"h1": "Online booking for a clinic", "lead": "Patients now book by themselves.", "sector": "Clinic, UK", "client": "A & B <clinic>", "link": "example.com/x", "problem": long, "work": "- one\n- two", "result": ""}
+assert up("/admin/case-studies/0", {**s, "do": "publish"}).status_code == 422 and up("/admin/case-studies/0", {**s, "link": "javascript:alert(1)", "do": "draft"}).status_code == 422
+r = up("/admin/case-studies/0", {**s, "result": "Fewer calls.", "do": "publish"}); sid = r.headers["location"].split("?")[0]; v = "/case-studies/online-booking-for-a-clinic/"
+h = c.get(v).text; assert "A &amp; B &lt;clinic&gt;" in h and "<h2>The result</h2>" in h and "https://example.com/x" in h and "<li>one" in h and v in c.get("/work/").text and v in c.get("/case-studies/").text and v in home() and c.get(v[:-1]).status_code == 301
+assert get(sid.replace("case-studies", "blog")).status_code == 404 and up(sid, {**s, "slug": "other", "result": "Fewer calls.", "do": "draft"}).status_code == 303 and c.get(v).status_code == 404 and "/case-studies/" not in home()
+old = server.posts.folder() / pic; os.utime(old, (1, 1)); server.posts.tidy(); assert old.exists()
+assert up(pid, {"do": "delete"}).status_code == 422 and up(pid, {"do": "delete", "sure": "yes"}).status_code == 303 and c.get(u).status_code == 410
+server.posts.tidy(); assert not old.exists() and server.posts.known(cover)
 NEW = "my-own-long-password"
 assert post("/admin/settings/password", {"password": PW, "new": "short", "repeat": "short"}).status_code == 422 and post("/admin/settings/password", {"password": PW, "new": NEW, "repeat": NEW}).headers["location"] == "/admin/login"
 server.store.load(); assert NEW not in str(server.store.S) and c.post("/admin/login", data={"password": PW}, headers=H).status_code == 401 and c.post("/admin/login", data={"password": FIRST}, headers=H).status_code == 401 and c.post("/admin/login", data={"password": NEW + " "}, headers=H).status_code == 303

@@ -7,12 +7,12 @@
 <meta name="description" content="{{ p.desc }}">
 {% if p.noindex %}<meta name="robots" content="noindex">
 {% else %}<link rel="canonical" href="{{ s.url }}{{ p.path }}">
-{% endif %}<meta property="og:type" content="{{ 'article' if p.kind == 'guide' else 'website' }}">
+{% endif %}<meta property="og:type" content="{{ 'article' if p.kind in ('guide', 'post') else 'website' }}">
 <meta property="og:site_name" content="Er. Rajeev">
 <meta property="og:title" content="{{ p.title }}">
 <meta property="og:description" content="{{ p.desc }}">
 <meta property="og:url" content="{{ s.url }}{{ p.path }}">
-<meta property="og:image" content="{{ s.url }}/static/img/og.png">
+<meta property="og:image" content="{{ p.og or s.url ~ '/static/img/og.png' }}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1a1c4e">
 <link rel="icon" href="/static/img/icon.svg" type="image/svg+xml">
@@ -26,16 +26,16 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><a class="logo" href="{{ url('') }}"><img src="{{ asset('img/logo.svg') }}" alt="Er. Rajeev, home" width="{{ logo_w }}" height="60"></a>
-<nav aria-label="Main">{% for sl, t in nav %}<a href="{{ url(sl) }}"{% if p.slug == sl or p.slug.startswith(sl ~ '/') %} aria-current="page"{% endif %}>{{ t }}</a>{% endfor %}<a class="btn" href="{{ url('contact') }}">Start a project</a></nav>
-<details class="menu"><summary>Menu</summary><div>{% for sl, t in nav %}<a href="{{ url(sl) }}">{{ t }}</a>{% endfor %}<a href="{{ url('contact') }}">Start a project</a></div></details></header>
+<nav aria-label="Main">{% for sl, t in nav %}<a href="{{ url(sl) }}"{% if p.slug == sl or p.slug.startswith(sl ~ '/') %} aria-current="page"{% endif %}>{{ t }}</a>{% endfor %}<!--nav-posts--><a class="btn" href="{{ url('contact') }}">Start a project</a></nav>
+<details class="menu"><summary>Menu</summary><div>{% for sl, t in nav %}<a href="{{ url(sl) }}">{{ t }}</a>{% endfor %}<!--nav-posts--><a href="{{ url('contact') }}">Start a project</a></div></details></header>
 <main id="main">
 {% block main %}{% endblock %}
 </main>
-<footer class="foot"><div class="cols">
+<!--linkedin--><footer class="foot"><div class="cols">
 <div><img src="{{ asset('img/logo-light.svg') }}" alt="Er. Rajeev" width="{{ logo_w }}" height="60"><p>One freelancer in Gurgaon, India, building websites, mobile apps and AI automation for clients abroad.</p><p><a href="mailto:{{ s.email }}">{{ s.email }}</a><!--phone-lines--><!--profiles--></p></div>
 <div><h2>Hire me for</h2>{% for x in groups.main %}<a href="{{ url(x.slug) }}">{{ x.nav }}</a>{% endfor %}<a href="{{ url('services') }}">All services</a></div>
 <div><h2>Where you are</h2>{% for x in markets + places %}<a href="{{ url(x.slug) }}">{{ x.nav }}</a>{% endfor %}</div>
-<div><h2>Read first</h2>{% for x in guides[:5] %}<a href="{{ url(x.slug) }}">{{ x.nav }}</a>{% endfor %}<a href="{{ url('guides') }}">All guides</a></div>
+<div><h2>Read first</h2>{% for x in guides[:5] %}<a href="{{ url(x.slug) }}">{{ x.nav }}</a>{% endfor %}<a href="{{ url('guides') }}">All guides</a><!--foot-posts--></div>
 </div><p class="legal">© 2026 Er. Rajeev. Freelancer, Gurgaon, India. <a href="{{ url('privacy') }}">Privacy</a> <button type="button" class="link" id="motion" hidden>Pause moving pictures</button><!--choices--></p></footer>
 <script src="{{ asset('site.js') }}" defer></script>
 <!--tags--></body>

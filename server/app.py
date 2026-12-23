@@ -6,7 +6,7 @@ from fastapi.exception_handlers import http_exception_handler
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from starlette.datastructures import MutableHeaders
-import admin, store
+import admin, posts, store
 from limits import allowed
 
 ROOT = store.ROOT
@@ -88,12 +88,15 @@ def page(path: str, req: Request):
     if clean in OLD["redirect"]: return RedirectResponse(OLD["redirect"][clean], 301)
     if path == "favicon.ico": path = "static/favicon.ico"
     if store.S["gsc_file"] and path == store.S["gsc_file"]: return PlainTextResponse(f"google-site-verification: {path}", media_type="text/html")
+    if path.startswith("media/"):
+        name = path.removeprefix("media/")
+        return FileResponse(posts.folder() / name, headers={"Cache-Control": "public, max-age=31536000, immutable"}) if posts.known(name) else missing()
     f = (ROOT / path).resolve()
     if not f.is_relative_to(ROOT) or path.startswith("_admin"): return missing()
     if path in ("sitemap.xml", "llms.txt"): return text(path, req, "application/xml" if path == "sitemap.xml" else "text/plain")
-    if (f / "index.html").is_file() or re.fullmatch(r"/guides/[a-z0-9-]+/", clean):
+    if (f / "index.html").is_file() or re.fullmatch(r"/guides/[a-z0-9-]+/|/(blog|case-studies)/([a-z0-9-]+/)?", clean):
         name = clean.strip("/") + "/index.html" if path else "index.html"
-        if store.page(name) is None: return missing()
+        if store.page(name) is None: return missing(410 if name.startswith("blog/") and name != "blog/index.html" else 404)  # the old site had blog posts
         if path and not path.endswith("/"): return RedirectResponse(clean + (f"?{req.url.query}" if req.url.query else ""), 301)
         return text(name, req)
     if f.is_file() and f.suffix != ".html":

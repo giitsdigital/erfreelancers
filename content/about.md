@@ -5,7 +5,7 @@ title: About Er. Rajeev, Freelancer in Gurgaon, India
 desc: Er. Rajeev is an engineer and freelancer in Gurgaon, India. He builds websites, apps and AI automation for clients abroad and runs PyTech Digital.
 h1: I'm Rajeev, an engineer you can hire directly
 lead: I live and work in Gurgaon, beside Delhi. Companies hire me from abroad to build websites, apps and automation, and to answer for them afterwards.
-photo: yes
+art: gurgaon
 form: yes
 ask: Write to me
 related: work, how-i-work, website-freelancer-gurgaon, guides
