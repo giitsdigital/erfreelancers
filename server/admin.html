@@ -90,8 +90,8 @@
 <p class="note">खाली छोड़ी हुई चीज़ वेबसाइट पर कहीं नहीं दिखती। Save करते ही पूरी साइट पर बदल जाता है।</p>
 {% macro told(name) %}{% if saved == name %}<p class="good" role="status">Saved. The site has changed.</p>{% elif part == name %}{{ problem() }}{% endif %}{% endmacro %}
 <form method="post" action="/admin/settings/contact#contact" class="card" id="contact"><h2>Phone and email</h2>{{ told('contact') }}{{ key() }}
-<div class="two">{{ line('phone', 'Phone number', '+91 के साथ लिखिए। खाली = कहीं नहीं दिखेगा।', v.phone, 'tel') }}{{ line('whatsapp', 'WhatsApp number', 'चाहें तो अलग नंबर, +91 के साथ', v.whatsapp, 'tel') }}</div>
-{{ line('email', 'Email', 'पूरी साइट पर यही ईमेल दिखेगा', v.email, 'email') }}
+<div class="two">{{ line('phone', 'Phone number', '+91 के साथ लिखिए। खाली = कहीं नहीं दिखेगा।', v.phone, 'tel') }}{{ line('whatsapp', 'WhatsApp number', 'गोल WhatsApp button भी इसी से चलता है। खाली = नहीं दिखेगा।', v.whatsapp, 'tel') }}</div>
+{{ line('email', 'Email', 'पूरी साइट और गोल email button पर यही ईमेल रहेगा', v.email, 'email') }}
 {{ line('booking', 'Call booking link', 'Calendly या Google Calendar का booking link। फ़ॉर्म के पास "Book a call" दिखेगा।', v.booking) }}
 <div class="two">{{ line('linkedin', 'LinkedIn', 'हर पेज पर footer से ठीक पहले दिखता है। हटाना हो तो खाली कीजिए।', v.linkedin) }}{{ line('github', 'GitHub', 'चाहें तो', v.github) }}</div><button>Save</button></form>
 <form method="post" action="/admin/settings/prices#prices" class="card" id="prices"><h2>Starting prices</h2>{{ told('prices') }}{{ key() }}

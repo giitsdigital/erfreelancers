@@ -90,8 +90,11 @@ h = home(); assert bad not in h and json.loads(re.search(r'id="tag-settings">(.*
 assert post("/admin/settings/contact", {"linkedin": "https://evil.example/x"}).status_code == 422 and post("/admin/settings/prices", {"price_web": "cheap"}).status_code == 422
 assert post("/admin/settings/contact", {"booking": "https://calendly.com/x/30min", "linkedin": "linkedin.com/in/x"}).status_code == 303 and post("/admin/settings/prices", {"price_web": "$900 / £700 / €800"}).status_code == 303
 h = home(); assert "calendly.com/x/30min" in h and h.count("linkedin.com/in/x") == 1 and "sameAs" not in h and "$900 / £700 / €800" in h and "One AI automation" not in h and "$900" in c.get("/services/").text
+fl = lambda: re.search(r'<div class="float.*?</div>', home(), re.S)[0]
+assert 'class="float left"' in fl() and "wa.me" not in fl() and "mailto:rajeev@pytechdigital.com" in fl()  # a chat is on, and this owner emptied WhatsApp
+assert post("/admin/settings/contact", {"whatsapp": "+91 98765 43211", "email": "new@example.com"}).status_code == 303 and "wa.me/919876543211" in fl() and "mailto:new@example.com" in fl()
 for part in ("contact", "google", "meta", "prices"): assert post(f"/admin/settings/{part}", {}).status_code == 303
-assert post("/admin/settings/scripts", {"password": PW}).status_code == 303 and "tel:" not in home() and "rajeev@pytechdigital.com" in home() and "tag-settings" not in home() and "Where my prices start" not in home() and "calendly" not in home() and "linkedin.com" not in home()
+assert post("/admin/settings/scripts", {"password": PW}).status_code == 303 and "float left" not in fl() and "tel:" not in home() and "rajeev@pytechdigital.com" in home() and "tag-settings" not in home() and "Where my prices start" not in home() and "calendly" not in home() and "linkedin.com" not in home()
 g = {"h1": "How do I test <this> guide?", "title": "A test guide title for the site", "descr": "A description that is long enough to pass the length check in the admin, more or less.", "lead": "Short answer.", "slug": "", "body": "## Part\n\n<script>x</script> [bad](javascript:alert(1)) **bold** " + "useful words " * 120}
 assert post("/admin/guides/0", {**g, "body": "short", "do": "publish"}).status_code == 422 and post("/admin/guides/0", {**g, "slug": "app-or-website", "do": "draft"}).status_code == 422
 u = "/guides/how-do-i-test-this-guide/"

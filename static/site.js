@@ -45,7 +45,14 @@ function start() {
   window.drawRulers(); tick();
   document.querySelectorAll('.stack .project').forEach((x, i) => x.style.setProperty('--n', i));
   stage(document.querySelector('.stage'), stop.signal);
-  if (calm || !('IntersectionObserver' in window)) return;
+  if (!('IntersectionObserver' in window)) return;
+  // The round contact buttons step aside where the form or the footer already offers the same.
+  const near = new Set(), float = document.querySelector('.float'), guard = new IntersectionObserver(all => {
+    all.forEach(x => near[x.isIntersecting ? 'add' : 'delete'](x.target)); float.classList.toggle('away', near.size > 0);
+  }, { rootMargin: '0px 0px -90px 0px' });
+  if (float) document.querySelectorAll('.enquiry, .foot').forEach(x => guard.observe(x));
+  stop.signal.addEventListener('abort', () => guard.disconnect());
+  if (calm) return;
   const late = [...document.querySelectorAll('main :is(.band h2, .head p, .stick p, .post, .project, .index li, .terms > *, .row, .flow li, .shots figure, blockquote)')].filter(x => !x.closest('.stack .project') || x.matches('.project')).filter(x => !x.parentElement.closest('.post, .project')).filter(x => x.getBoundingClientRect().top > innerHeight * .92);
   const eye = new IntersectionObserver(all => all.filter(x => x.isIntersecting).forEach((x, i) => {
     x.target.style.setProperty('--i', Math.min(i, 5)); x.target.classList.add('seen'); x.target.classList.remove('wait'); eye.unobserve(x.target);

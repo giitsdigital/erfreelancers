@@ -46,7 +46,7 @@ docker restart erfreelancers-app
 - **Enquiries:** read, delete, download as CSV. Without SMTP settings they are saved here and no email is sent.
 - **Blog** and **Case studies:** write, add photos, preview, publish. Lists, the home page, sitemap.xml and llms.txt fill themselves. The first three of each come from `server/seeds/` and are added to the database once, at the first start. After that they belong to the owner: edits and deletions stay. A list without live posts says so and is not offered to search engines. Photos are resized, stripped of location data and kept in `/data/media`; a photo that nothing uses is removed after a week.
 - **Guides:** write, preview, publish. A published guide appears on /guides/, in sitemap.xml and in llms.txt.
-- **Settings:** phone, WhatsApp, email, call booking link, LinkedIn, GitHub, starting prices, Search Console, Google Ads and conversion label, Analytics, Meta domain and Pixel, chat and other scripts. Whole snippets can be pasted. An empty field shows nothing on the site.
+- **Settings:** phone, WhatsApp, email, call booking link, LinkedIn, GitHub, starting prices, Search Console, Google Ads and conversion label, Analytics, Meta domain and Pixel, chat and other scripts. Whole snippets can be pasted. An empty field shows nothing on the site, except email, which falls back to the address in `site.json`. The round WhatsApp and email buttons use the same two fields and move to the left when a chat is on.
 
 Ads, analytics, chat and other scripts load only after a visitor presses Accept. With none of them set, there is no cookie question. If a script makes the site misbehave, empty its box: scripts never load in the admin.
 

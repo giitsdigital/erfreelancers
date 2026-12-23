@@ -10,6 +10,8 @@ KEYS = ("phone", "whatsapp", "email", "gsc", "gsc_file", "meta_domain", "ads", "
 START = {"phone": "+91 97116 23561", "whatsapp": "+91 97116 23561", "linkedin": "https://www.linkedin.com/in/rajeev90/"}  # used until the owner saves something else, or empties it, in the admin
 SHELL = (ROOT / "_admin/guide.html").read_text()
 S = {}
+WA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>'
+MAIL_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3.5 6l8.500 7 8.500-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'
 
 def db():
     con = sqlite3.connect(DATA / "enquiries.db", timeout=10); con.row_factory = sqlite3.Row
@@ -106,6 +108,9 @@ def dress(t):
     t = t.replace("<!--phone-->", ", or " + ", or ".join(said) if said else "").replace("<!--phone-lines-->", "".join("<br>" + v for v in contact.values()))
     t = t.replace("<!--booking-->", f'<a class="more" href="{e(S["booking"])}" rel="noopener">Book a call instead</a>' if S["booking"] else "")
     t = t.replace("<!--profiles-->", f'<br><a href="{e(S["github"])}" rel="me noopener">GitHub</a>' if S["github"] else "")
+    # The two round buttons. They move to the left when a chat is switched on, because chats open at the right.
+    buttons = (f'<a class="wa" href="https://wa.me/{digits(S["whatsapp"])}" rel="noopener" aria-label="Message Rajeev on WhatsApp">{WA_ICON}<span>WhatsApp</span></a>' if S["whatsapp"] else "") + (f'<a class="mail" href="mailto:{e(S["email"])}" aria-label="Send Rajeev an email">{MAIL_ICON}<span>Email</span></a>' if S["email"] else "")
+    t = t.replace("<!--float-->", f'<div class="float{" left" if S["chat"] else ""}" role="group" aria-label="Quick contact">{buttons}</div>' if buttons else "")
     # LinkedIn stands in one place only, just above the footer. The owner asked for that.
     t = t.replace("<!--linkedin-->", f'<p class="linkedin"><a href="{e(S["linkedin"])}" rel="me noopener">Connect with me on LinkedIn</a></p>' if S["linkedin"] else "")
     prices = "".join(f"<tr><td>{n}</td><td>{e(S[k])}</td></tr>" for k, n in PRICES if S[k])

@@ -36,6 +36,6 @@
 <div><h2>Clients</h2>{% for x in markets + places %}<a href="{{ url(x.slug) }}">{{ x.nav }}</a>{% endfor %}</div>
 <div><h2>Guides</h2>{% for x in guides[:5] %}<a href="{{ url(x.slug) }}">{{ x.nav }}</a>{% endfor %}<a href="{{ url('guides') }}">All guides</a><!--foot-posts--></div>
 </div><p class="legal">© 2026 Er. Rajeev. Freelancer, Gurgaon, India. <a href="{{ url('privacy') }}">Privacy</a><!--choices--></p></footer>
-<script src="{{ asset('site.js') }}" defer></script>
+<!--float--><script src="{{ asset('site.js') }}" defer></script>
 <!--tags--></body>
 </html>
