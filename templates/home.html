@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% import 'macros.html' as m with context %}
+{% block main %}
+<section class="hero"><div class="say">
+<h1>{{ p.h1 }}</h1>
+<p class="lead">{{ p.lead }}</p>
+<p class="acts"><a class="btn big" href="{{ url('contact') }}">Tell me what you need</a><a class="plain" href="{{ url('work') }}">See the work</a></p>
+</div>
+{% include 'parts/orbit.html' %}
+</section>
+<section class="band world"><h2>Your day and mine, right now</h2>
+{% include 'parts/world.html' %}
+<div class="split"><p class="lead">The bright part of the map is in daylight. India is ahead of you, so work moves while you sleep and we talk where the days meet.</p><div><p>In Britain and Europe we share most of your working day. In the US we meet in your morning, and what we agree is often waiting for you the next day.</p><p><a href="{{ url('guides/working-across-time-zones') }}">See the shared hours for your city</a></p></div></div></section>
+<section class="band blue"><h2>What you can hire me for</h2>
+{{ m.tiles(groups.main) }}<p class="more"><a class="plain" href="{{ url('services') }}">Shopify, Next.js, chatbots and the rest</a></p></section>
+<section class="band"><div class="head"><h2>Work you can open and check</h2><p>Three of my clients are in New York State. Some work was delivered with my company, PyTech Digital, and each page says so.</p></div>
+<div class="works">{% for w in works[:5] %}<a href="{{ url(w.slug) }}">{{ m.shot(w) }}<b>{{ w.name }}</b><span>{{ w.line }}</span></a>{% endfor %}</div>
+<p><a class="plain" href="{{ url('work') }}">All projects</a></p></section>
+<section class="band mist"><div class="split me">{{ m.photo() }}<div class="prose">{{ p.html|safe }}</div></div></section>
+<!--prices--><section class="band"><h2>Read before you hire anyone</h2><div class="list">{% for x in guides[:3] %}<a href="{{ url(x.slug) }}">{{ m.art(x, thumb=True) }}<div><b>{{ x.h1 }}</b><span>{{ x.lead }}</span></div></a>{% endfor %}</div></section>
+<section class="band ask" id="enquiry"><div class="split"><div><h2>Start with a short note</h2><p>You don't need a specification. Write what is wrong or missing today and what a good result would look like. I will reply with questions, or tell you honestly if I am not the right person.</p></div>{{ m.form() }}</div></section>
+{% endblock %}

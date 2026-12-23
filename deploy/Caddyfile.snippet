@@ -1,0 +1,9 @@
+
+# erfreelancers.com
+erfreelancers.com {
+	encode zstd gzip
+	reverse_proxy erfreelancers-app:8018
+}
+www.erfreelancers.com {
+	redir https://erfreelancers.com{uri} permanent
+}

@@ -1,0 +1,71 @@
+{% macro area(name, label, help, value, rows=4) %}<label>{{ label }}<small>{{ help }}</small><textarea name="{{ name }}" rows="{{ rows }}" spellcheck="false">{{ value or '' }}</textarea></label>{% endmacro %}
+{% macro line(name, label, help, value, type='text') %}<label>{{ label }}<small>{{ help }}</small><input name="{{ name }}" value="{{ value or '' }}" type="{{ type }}" autocomplete="off"></label>{% endmacro %}
+{% macro key() %}<input type="hidden" name="csrf" value="{{ csrf }}">{% endmacro %}
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Admin | Er. Rajeev</title><link rel="icon" href="/static/img/icon.svg"><link rel="stylesheet" href="/static/admin.css"></head><body>
+<header><img src="/static/img/logo.svg" alt="Er. Rajeev" height="40">
+{% if view != 'login' %}<nav>{% for link, name, on in (('/admin/', 'Enquiries', 'enquiries'), ('/admin/guides', 'Guides', 'guides guide'), ('/admin/settings', 'Settings', 'settings')) %}<a href="{{ link }}"{% if view in on.split() %} aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}<a href="/" target="_blank" rel="noopener">Open the site</a></nav>
+<form method="post" action="/admin/logout">{{ key() }}<button class="quiet">Sign out</button></form>{% endif %}</header>
+<main>
+{% macro problem() %}{% if error %}<p class="bad" role="alert">{{ error }}</p>{% endif %}{% endmacro %}
+{% if view == 'login' %}
+<form method="post" action="/admin/login" class="card small"><h1>Sign in</h1>{{ problem() }}<label>Password<input type="password" name="password" required autofocus autocomplete="current-password"></label><button>Sign in</button></form>
+
+{% elif view == 'enquiries' %}
+<h1>Enquiries</h1>
+{% if not mail %}<p class="note">वेबसाइट से आने वाले मैसेज यहाँ सेव होते हैं। ईमेल पर भी पाने के लिए सर्वर पर SMTP सेटिंग डालनी होगी।</p>{% endif %}
+{% if old %}<p class="note">{{ old }} enquiries are older than 12 months. The privacy page promises to delete those that did not become work.</p>{% endif %}
+{% if rows %}<p><a href="/admin/enquiries.csv">Download all as a spreadsheet (CSV)</a></p>{% endif %}
+{% for r in rows %}<article class="card"><h2>{{ r.name }}</h2><p class="meta"><a href="mailto:{{ r.email }}">{{ r.email }}</a> · {{ r.country or 'no country given' }} · {{ r.need }} · {{ r.at }} UTC{% if r.emailed %} · emailed{% endif %}</p><p class="msg">{{ r.message }}</p>
+<details><summary>Delete</summary><form method="post" action="/admin/enquiries/delete">{{ key() }}<input type="hidden" name="id" value="{{ r.id }}"><button class="danger">Delete for ever</button></form></details></article>
+{% else %}<p class="card">No enquiries yet. When someone sends the form, it appears here.</p>{% endfor %}
+
+{% elif view == 'guides' %}
+<div class="row"><h1>Guides</h1><a class="btn" href="/admin/guides/new">Write a new guide</a></div>
+<p class="note">यहाँ से नया गाइड पेज जोड़िए। Publish करते ही वह Guides पेज और Google के sitemap में आ जाता है। हर गाइड एक असली सवाल का जवाब दे। शहर या कीवर्ड बदलकर एक जैसे पेज मत बनाइए, Google उन्हें spam मानता है।</p>
+{% for g in rows %}<article class="card row"><div><h2><a href="/admin/guides/{{ g.id }}">{{ g.h1 }}</a></h2><p class="meta">/guides/{{ g.slug }}/ · changed {{ g.updated }}</p></div><b class="{{ 'on' if g.live else 'off' }}">{{ 'Live' if g.live else 'Draft' }}</b></article>
+{% else %}<p class="card">Nothing written here yet. The 15 guides that came with the site are not listed, because they are part of its files.</p>{% endfor %}
+
+{% elif view == 'guide' %}
+<h1>{{ 'Edit guide' if g.id else 'New guide' }}</h1>{{ problem() }}
+{% if saved %}<p class="good" role="status">{% if saved == 'live' %}Published. <a href="/guides/{{ g.slug }}/" target="_blank" rel="noopener">Open the page</a>{% else %}Saved as a draft. Visitors can't see it.{% endif %}</p>{% endif %}
+<form method="post" action="/admin/guides/{{ g.id }}" class="card">{{ key() }}
+{{ line('h1', 'Heading', 'पेज का मुख्य सवाल या हेडिंग', g.h1) }}
+{{ line('lead', 'Short answer', 'हेडिंग के नीचे एक-दो वाक्य में सीधा जवाब', g.lead) }}
+{{ area('body', 'Text', '## से हेडिंग, - से लिस्ट, **bold**, और [शब्द](https://पता) से लिंक बनता है', g.body, 22) }}
+<div class="two">{{ line('title', 'Google title', '15 से 70 अक्षर', g.title) }}{{ line('slug', 'Address', 'खाली छोड़ेंगे तो हेडिंग से बनेगा। Publish के बाद नहीं बदलता।', g.slug) }}</div>
+{{ line('descr', 'Google description', '60 से 180 अक्षर', g.descr) }}
+<label>Picture<select name="art">{% for k, v in art.items() %}<option value="{{ k }}"{% if k == g.art %} selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+<div class="row left"><button name="do" value="publish">{{ 'Save and keep live' if g.live else 'Publish' }}</button><button name="do" value="draft" class="quiet">{{ 'Take offline, keep as draft' if g.live else 'Save draft' }}</button>{% if g.id %}<a href="/admin/guides/{{ g.id }}/preview" target="_blank" rel="noopener">Preview the saved version</a>{% endif %}</div>
+{% if g.id %}<div class="row left end"><label class="tick"><input type="checkbox" name="sure" value="yes"> I am sure</label><button name="do" value="delete" class="danger">Delete</button></div>{% endif %}
+</form>
+
+{% elif view == 'settings' %}
+<h1>Settings</h1>
+<p class="note">खाली छोड़ी हुई चीज़ वेबसाइट पर कहीं नहीं दिखती। Save करते ही पूरी साइट पर बदल जाता है।</p>
+{% macro told(name) %}{% if saved == name %}<p class="good" role="status">Saved. The site has changed.</p>{% elif part == name %}{{ problem() }}{% endif %}{% endmacro %}
+<form method="post" action="/admin/settings/contact#contact" class="card" id="contact"><h2>Phone and email</h2>{{ told('contact') }}{{ key() }}
+<div class="two">{{ line('phone', 'Phone number', '+91 के साथ लिखिए। खाली = कहीं नहीं दिखेगा।', v.phone, 'tel') }}{{ line('whatsapp', 'WhatsApp number', 'चाहें तो अलग नंबर, +91 के साथ', v.whatsapp, 'tel') }}</div>
+{{ line('email', 'Email', 'पूरी साइट पर यही ईमेल दिखेगा', v.email, 'email') }}
+{{ line('booking', 'Call booking link', 'Calendly या Google Calendar का booking link। फ़ॉर्म के पास "Book a call" दिखेगा।', v.booking) }}
+<div class="two">{{ line('linkedin', 'LinkedIn', 'विदेशी client सबसे पहले यही देखते हैं', v.linkedin) }}{{ line('github', 'GitHub', 'चाहें तो', v.github) }}</div><button>Save</button></form>
+<form method="post" action="/admin/settings/prices#prices" class="card" id="prices"><h2>Starting prices</h2>{{ told('prices') }}{{ key() }}
+<p class="note">तीनों currency में लिखिए, जैसे $900 / £700 / €800। जो खाली है वह नहीं दिखेगा। यह Services, Home और Cost वाले पेज पर आता है।</p>
+<div class="two">{{ line('price_web', 'Website', 'से शुरू', v.price_web) }}{{ line('price_app', 'Mobile app', 'से शुरू', v.price_app) }}{{ line('price_ai', 'AI automation', 'से शुरू', v.price_ai) }}{{ line('price_shop', 'Online store', 'से शुरू', v.price_shop) }}</div><button>Save</button></form>
+<form method="post" action="/admin/settings/google#google" class="card" id="google"><h2>Google</h2>{{ told('google') }}{{ key() }}
+{{ line('gsc', 'Search Console code', 'पूरा meta tag, सिर्फ कोड, या HTML फ़ाइल का नाम, कुछ भी पेस्ट कर दीजिए', v.gsc) }}
+<div class="two">{{ line('ads', 'Google Ads', 'AW- वाला नंबर या पूरा script', v.ads) }}{{ line('label', 'Conversion label', 'send_to वाली लाइन या label। Enquiry आने पर conversion गिना जाएगा।', v.label) }}</div>
+{{ line('ga', 'Google Analytics', 'G- वाला नंबर या पूरा script', v.ga) }}<button>Save</button></form>
+<form method="post" action="/admin/settings/meta#meta" class="card" id="meta"><h2>Meta (Facebook, Instagram)</h2>{{ told('meta') }}{{ key() }}
+<div class="two">{{ line('meta_domain', 'Domain verification', 'पूरा meta tag या कोड', v.meta_domain) }}{{ line('pixel', 'Pixel', 'Pixel ID या पूरा script', v.pixel) }}</div><button>Save</button></form>
+<form method="post" action="/admin/settings/scripts#scripts" class="card" id="scripts"><h2>Chat and other scripts</h2>{{ told('scripts') }}{{ key() }}
+<p class="note">सिर्फ उसी कंपनी का code डालिए जिस पर भरोसा हो। यह code आपकी वेबसाइट पर कुछ भी कर सकता है।</p>
+{{ area('chat', 'Chat script', 'Tawk, Crisp, Intercom जैसी चैट का पूरा <script> code', v.chat, 6) }}
+{{ area('head', 'Any other script', 'जैसे Google Tag Manager', v.head, 6) }}
+<label>Your admin password again<small>सुरक्षा के लिए, सिर्फ script बदलते समय</small><input type="password" name="password" required autocomplete="current-password"></label><button>Save scripts</button></form>
+<form method="post" action="/admin/settings/password#password" class="card" id="password"><h2>Admin password</h2>{{ told('password') }}{{ key() }}
+<label>Present password<input type="password" name="password" required autocomplete="current-password"></label>
+<div class="two"><label>New password<small>कम से कम 12 अक्षर</small><input type="password" name="new" required minlength="12" autocomplete="new-password"></label><label>New password again<input type="password" name="repeat" required autocomplete="new-password"></label></div><button>Change password</button></form>
+<p class="note">Ads, Pixel, Analytics और chat visitor के "Accept" दबाने के बाद ही चलते हैं। UK और Europe में यह ज़रूरी है। इनमें से कुछ भी नहीं डालेंगे तो cookie का सवाल दिखेगा ही नहीं।</p>
+{% endif %}
+</main></body></html>

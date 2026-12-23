@@ -1,0 +1,21 @@
+name: erfreelancers
+services:
+  app:
+    build: .
+    image: erfreelancers-app
+    container_name: erfreelancers-app
+    restart: unless-stopped
+    env_file: /docker/erfreelancers/backend.env
+    volumes: [enquiries:/data]
+    networks: [edge]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8018/api/health', timeout=4)"]
+      interval: 30s
+      timeout: 6s
+      start_period: 10s
+      retries: 3
+volumes:
+  enquiries:
+networks:
+  edge:
+    external: true

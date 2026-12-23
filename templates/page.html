@@ -1,0 +1,26 @@
+{% extends 'base.html' %}{% import 'macros.html' as m with context %}
+{% block main %}
+<section class="intro {{ p.kind }}{% if p.picture or p.kind == 'work' or p.photo %} pic{% endif %}"><div>
+<p class="crumb"><a href="{{ url('') }}">Er. Rajeev</a>{% if p.parent %} / <a href="{{ url(p.parent.slug) }}">{{ p.parent.nav }}</a>{% endif %}</p>
+<h1>{{ p.h1 }}</h1>
+<p class="lead">{{ p.lead }}</p>
+{% if p.kind in ('service','market','place') %}<p class="acts"><a class="btn big" href="#enquiry">Ask me about yours</a></p>{% endif %}
+{% if p.kind == 'work' %}<p class="acts"><a class="btn big" href="{{ p.link }}" rel="noopener">Open the live {{ p.linkword or 'site' }}</a></p>{% endif %}
+</div>
+{% if p.kind == 'work' %}<figure>{{ m.shot(p, True) }}</figure>
+{% elif p.photo %}{{ m.photo('large') }}
+{% elif p.picture %}{{ m.art(p, True) }}{% endif %}
+</section>
+{% if p.ruler %}<section class="band mist"><div class="split"><div><h2>{{ 'Your day and mine' if p.kind == 'page' else 'When we are both awake' }}</h2><p>The bars use today's clocks, so they stay right when yours change for summer.</p></div>{{ m.ruler(ruler(p.ruler)) }}</div></section>{% endif %}
+{% if p.flow %}<section class="band mist"><h2>One enquiry, from arrival to answer</h2><ol class="flow">{% for a, b in p.flow %}<li><b>{{ a }}</b><span>{{ b }}</span></li>{% endfor %}</ol></section>{% endif %}
+{% if p.slug == 'work' %}<section class="band"><div class="works all">{% for w in works %}<a href="{{ url(w.slug) }}">{{ m.shot(w) }}<b>{{ w.name }}</b><span>{{ w.line }}</span></a>{% endfor %}</div></section>{% endif %}
+{% if p.slug == 'services' %}<section class="band">{{ m.tiles(groups.main) }}</section>
+<section class="band blue"><h2>Specialist jobs</h2>{{ m.board(groups.special) }}</section>
+<section class="band mist"><h2>Trades I have built for before</h2>{{ m.tiles(groups.trade) }}</section>{% endif %}
+{% if p.slug == 'guides' %}<section class="band"><div class="list">{% for x in guides %}<a href="{{ url(x.slug) }}">{{ m.art(x, thumb=True) }}<div><b>{{ x.h1 }}</b><span>{{ x.lead }}</span></div></a>{% endfor %}<!--guides--></div></section>{% endif %}
+{% if p.html %}<section class="band"><div class="article"><div class="prose">{{ p.html|safe }}</div>
+{% if p.related %}<aside><h2>Next</h2>{% for x in p.related %}<a href="{{ url(x.slug) }}">{{ x.nav }}</a>{% endfor %}</aside>{% endif %}</div></section>{% endif %}
+{% if p.slug in ('services', 'guides/cost-of-a-freelancer-in-india') %}<!--prices-->{% endif %}
+{% if p.work and p.kind != 'work' %}<section class="band blue"><div class="proof"><a href="{{ url(p.work.slug) }}">{{ m.shot(p.work) }}</a><div><h2>{{ p.work.name }}</h2><p>{{ p.work.line }}.</p><p>{{ p.work.lead }}</p><p><a class="plain" href="{{ url(p.work.slug) }}">Read what I did there</a></p></div></div></section>{% endif %}
+{% if p.form %}<section class="band ask" id="enquiry"><div class="split"><div><h2>{{ p.ask or 'Tell me about your project' }}</h2><p>{{ p.asktext or 'A few lines are enough to start. You will get an answer from me, not from a sales team.' }}</p></div>{{ m.form(p.topic) }}</div></section>{% endif %}
+{% endblock %}
