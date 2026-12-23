@@ -15,14 +15,18 @@ first_password = lambda: os.environ.get("ADMIN_PASSWORD", "")
 def scramble(word, salt): return hashlib.scrypt(word.encode(), salt=bytes.fromhex(salt), n=2**14, r=8, p=1).hex()
 CSP = "default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
 
-def guard(req, need_login=True):
+def guard(req, need_login=True, first=False):
     if len(first_password()) < 12: raise HTTPException(404)
     # Only a real page visit may read or change anything here, never a script running on the public pages.
     h = req.headers
     if h.get("sec-fetch-dest", "document") != "document" or h.get("sec-fetch-mode", "navigate") != "navigate": raise HTTPException(403)
     if req.method == "POST" and urlsplit(h.get("origin", "")).netloc != h.get("host"): raise HTTPException(403)
     token = req.cookies.get("er_admin", ""); s = sessions.get(token)
-    if s and time.time() - s[0] < HOURS * 3600: sessions[token] = (time.time(), s[1]); return s[1]
+    if s and time.time() - s[0] < HOURS * 3600: 
+        sessions[token] = (time.time(), s[1])
+        # The password made on the server only opens the page where the owner chooses their own.
+        if not store.S["password"] and not first: raise HTTPException(303, headers={"Location": "/admin/first"})
+        return s[1]
     sessions.pop(token, None)
     if need_login: raise HTTPException(303, headers={"Location": "/admin/login"})
 
@@ -30,8 +34,8 @@ def show(view, code=200, **kw):
     r = HTMLResponse(env.get_template("admin.html").render(view=view, s=store.S, **kw), code)
     return r
 
-async def form(req, limit=200_000):
-    csrf = guard(req)
+async def form(req, limit=200_000, first=False):
+    csrf = guard(req, first=first)
     if int(req.headers.get("content-length") or limit + 1) > limit: raise HTTPException(413)
     f = {k: v for k, v in (await req.form(max_files=0, max_fields=40)).items() if isinstance(v, str)}
     if not hmac.compare_digest(f.get("csrf", "").encode(), csrf.encode()): raise HTTPException(403)
@@ -41,33 +45,56 @@ def right_password(req, given):
     key = ("admin", req.client.host)
     if not allowed(key, 10, 900) or not allowed(("admin", "all"), 60, 900): raise HTTPException(429)
     kept = store.S["password"]  # set once the owner has chosen their own; the generated one stops working then
+    given = given.strip()
     if kept: salt, want = kept.split(":"); ok = hmac.compare_digest(scramble(given[:200], salt), want)
     else: ok = hmac.compare_digest(given.encode(), first_password().encode())
     if ok: hits.pop(key, None)
     return ok
+
+def new_password(f):
+    word = f.get("new", "").strip()
+    if not 12 <= len(word) <= 200: raise ValueError(f"नया पासवर्ड कम से कम 12 अक्षर का चाहिए, अभी {len(word)} है। (At least 12 characters.)")
+    if word != f.get("repeat", "").strip(): raise ValueError("दोनों बार एक जैसा पासवर्ड नहीं लिखा गया। (The two passwords are not the same.)")
+    if hmac.compare_digest(word.encode(), first_password().encode()): raise ValueError("पहले वाले से अलग पासवर्ड चुनिए। (Choose a different password from the first one.)")
+    salt = secrets.token_hex(16); return f"{salt}:{scramble(word, salt)}"
+
+def sign_in(req, r):
+    token = secrets.token_urlsafe(32); sessions[token] = (time.time(), secrets.token_urlsafe(24))
+    r.set_cookie("er_admin", token, path="/admin", httponly=True, samesite="strict", secure=req.url.scheme == "https", max_age=HOURS * 3600)
+    return r
 
 @router.get("/admin")
 def slash(): return RedirectResponse("/admin/", 301)
 
 @router.get("/admin/login")
 def login_page(req: Request):
-    return RedirectResponse("/admin/", 303) if guard(req, False) else show("login")
+    return RedirectResponse("/admin/", 303) if guard(req, False, True) else show("login")
 
 @router.post("/admin/login")
 async def login(req: Request):
-    guard(req, False)
+    guard(req, False, True)
     if int(req.headers.get("content-length") or 9999) > 5000: raise HTTPException(413)
     f = await req.form(max_files=0, max_fields=5)
-    if not right_password(req, str(f.get("password", ""))): return show("login", 401, error="Wrong password. Please try again.")
+    if not right_password(req, str(f.get("password", ""))): return show("login", 401, error="पासवर्ड सही नहीं है, फिर से कोशिश कीजिए। (Wrong password.)")
     for k in [k for k, v in sessions.items() if time.time() - v[0] > HOURS * 3600]: del sessions[k]
-    token = secrets.token_urlsafe(32); sessions[token] = (time.time(), secrets.token_urlsafe(24))
-    r = RedirectResponse("/admin/", 303)
-    r.set_cookie("er_admin", token, path="/admin", httponly=True, samesite="strict", secure=req.url.scheme == "https", max_age=HOURS * 3600)
-    return r
+    return sign_in(req, RedirectResponse("/admin/", 303))
+
+@router.get("/admin/first")
+def first_page(req: Request):
+    csrf = guard(req, first=True)
+    return RedirectResponse("/admin/", 303) if store.S["password"] else show("first", csrf=csrf)
+
+@router.post("/admin/first")
+async def first_save(req: Request):
+    csrf, f = await form(req, 5000, True)
+    if store.S["password"]: return RedirectResponse("/admin/", 303)
+    try: store.save({"password": new_password(f)})
+    except ValueError as e: return show("first", 422, csrf=csrf, error=str(e))
+    sessions.clear(); return sign_in(req, RedirectResponse("/admin/", 303))
 
 @router.post("/admin/logout")
 async def logout(req: Request):
-    await form(req); sessions.pop(req.cookies.get("er_admin", ""), None)
+    await form(req, first=True); sessions.pop(req.cookies.get("er_admin", ""), None)
     r = RedirectResponse("/admin/login", 303); r.delete_cookie("er_admin", path="/admin"); return r
 
 # ---- enquiries
@@ -115,10 +142,8 @@ async def save_settings(part: str, req: Request):
                 if len(new[k]) > 20000: raise ValueError("That script is too long (20,000 characters at most).")
                 if new[k] and not re.search(r"<script[\s>]", new[k], re.I): raise ValueError("Paste the whole code, including the <script> and </script> parts.")
         elif part == "password":
-            if not right_password(req, f.get("password", "")): raise ValueError("The present password was not right.")
-            if not 12 <= len(f.get("new", "")) <= 200: raise ValueError("The new password needs at least 12 characters.")
-            if f["new"] != f.get("repeat"): raise ValueError("The two new passwords are not the same.")
-            salt = secrets.token_hex(16); new["password"] = f"{salt}:{scramble(f['new'], salt)}"; again = True
+            if not right_password(req, f.get("password", "")): raise ValueError("अभी वाला पासवर्ड सही नहीं है। (The present password was not right.)")
+            new["password"] = new_password(f); again = True
         elif part in FIELDS:
             for k, read in FIELDS[part].items():
                 got = read(f.get(k, "")); new.update(got if isinstance(got, dict) else {k: got})

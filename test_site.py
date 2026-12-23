@@ -64,6 +64,11 @@ assert get("/admin/").headers["location"] == "/admin/login" and get("/admin/sett
 assert c.post("/admin/login", data={"password": "wrong"}, headers=H).status_code == 401
 assert c.post("/admin/login", data={"password": PW}, headers={"Origin": "https://evil.example"}).status_code == 403
 r = c.post("/admin/login", data={"password": PW}, headers=H); ck = r.headers["set-cookie"].lower(); assert r.status_code == 303 and "httponly" in ck and "samesite=strict" in ck
+for p in ("/admin/", "/admin/settings", "/admin/guides", "/admin/enquiries.csv"): assert get(p).headers["location"] == "/admin/first", p
+one = lambda new, again=None: c.post("/admin/first", data={"csrf": re.search(r'name="csrf" value="(.*?)"', get("/admin/first").text)[1], "new": new, "repeat": new if again is None else again}, headers=H)
+FIRST, PW = PW, "chosen by the owner 1"
+assert one("short").status_code == 422 and one(PW, "different one here").status_code == 422 and one(FIRST).status_code == 422 and c.post("/admin/settings/contact", data={"csrf": "x"}, headers=H).headers["location"] == "/admin/first"
+assert one(PW).headers["location"] == "/admin/" and get("/admin/first").headers["location"] == "/admin/"
 a = get("/admin/"); assert "&lt;script&gt;x" in a.text and "<script" not in a.text and a.headers["cache-control"] == "no-store" and "script-src" not in a.headers["content-security-policy"]
 assert get("/admin/", headers={"Sec-Fetch-Dest": "empty", "Sec-Fetch-Mode": "cors"}).status_code == 403 and get("/admin/", headers={"Sec-Fetch-Dest": "iframe"}).status_code == 403
 assert "'=We need" in get("/admin/enquiries.csv").text
@@ -97,7 +102,7 @@ assert post(gid, {"do": "delete"}).status_code == 422 and post(gid, {"do": "dele
 assert c.get("/_admin/guide.html").status_code == 404 and c.get("/", headers={"If-None-Match": c.get("/").headers["etag"]}).status_code == 304
 NEW = "my-own-long-password"
 assert post("/admin/settings/password", {"password": PW, "new": "short", "repeat": "short"}).status_code == 422 and post("/admin/settings/password", {"password": PW, "new": NEW, "repeat": NEW}).headers["location"] == "/admin/login"
-server.store.load(); assert NEW not in str(server.store.S) and c.post("/admin/login", data={"password": PW}, headers=H).status_code == 401 and c.post("/admin/login", data={"password": NEW}, headers=H).status_code == 303
+server.store.load(); assert NEW not in str(server.store.S) and c.post("/admin/login", data={"password": PW}, headers=H).status_code == 401 and c.post("/admin/login", data={"password": FIRST}, headers=H).status_code == 401 and c.post("/admin/login", data={"password": NEW + " "}, headers=H).status_code == 303
 assert c.get("/api/health").status_code == 200 and len(list(pathlib.Path(os.environ["DATA_DIR"], "backups").glob("*.db"))) == 1
 assert post("/admin/logout", {}).status_code == 303 and get("/admin/").status_code == 303
 assert [c.post("/admin/login", data={"password": "x"}, headers=H).status_code for _ in range(11)][-1] == 429

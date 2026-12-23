@@ -1,7 +1,8 @@
 """Serves the site, accepts enquiries and hosts the owner's admin."""
 import hashlib, json, logging, os, pathlib, re, smtplib
 from email.message import EmailMessage
-from fastapi import BackgroundTasks, FastAPI, Request
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
+from fastapi.exception_handlers import http_exception_handler
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from starlette.datastructures import MutableHeaders
@@ -64,6 +65,13 @@ async def enquiry(req: Request, bg: BackgroundTasks):
     bg.add_task(notify, row, d); r = say(200, thanks); r.background = bg; return r
 
 app.include_router(admin.router)
+
+@app.exception_handler(HTTPException)
+async def problem(req, e):
+    if req.url.path.startswith("/admin") and e.status_code in (403, 413, 429):
+        title, words = {429: ("थोड़ी देर रुकिए", "बहुत बार गलत पासवर्ड डाला गया। 15 मिनट बाद फिर से कोशिश कीजिए। (Too many attempts. Wait 15 minutes.)")}.get(e.status_code, ("यह page पुराना हो गया था", "Admin फिर से खोलकर दोबारा कोशिश कीजिए। (Please open the admin again and retry.)"))
+        return admin.show("error", e.status_code, title=title, text=words)
+    return await http_exception_handler(req, e)
 
 def text(path, req, kind="text/html", code=200):
     t = store.page(path)

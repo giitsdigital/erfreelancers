@@ -4,12 +4,21 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Admin | Er. Rajeev</title><link rel="icon" href="/static/img/icon.svg"><link rel="stylesheet" href="/static/admin.css"></head><body>
 <header><img src="/static/img/logo.svg" alt="Er. Rajeev" height="40">
-{% if view != 'login' %}<nav>{% for link, name, on in (('/admin/', 'Enquiries', 'enquiries'), ('/admin/guides', 'Guides', 'guides guide'), ('/admin/settings', 'Settings', 'settings')) %}<a href="{{ link }}"{% if view in on.split() %} aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}<a href="/" target="_blank" rel="noopener">Open the site</a></nav>
+{% if view == 'first' %}<form method="post" action="/admin/logout">{{ key() }}<button class="quiet">Sign out</button></form>{% elif view not in ('login', 'error') %}<nav>{% for link, name, on in (('/admin/', 'Enquiries', 'enquiries'), ('/admin/guides', 'Guides', 'guides guide'), ('/admin/settings', 'Settings', 'settings')) %}<a href="{{ link }}"{% if view in on.split() %} aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}<a href="/" target="_blank" rel="noopener">Open the site</a></nav>
 <form method="post" action="/admin/logout">{{ key() }}<button class="quiet">Sign out</button></form>{% endif %}</header>
 <main>
 {% macro problem() %}{% if error %}<p class="bad" role="alert">{{ error }}</p>{% endif %}{% endmacro %}
 {% if view == 'login' %}
 <form method="post" action="/admin/login" class="card small"><h1>Sign in</h1>{{ problem() }}<label>Password<input type="password" name="password" required autofocus autocomplete="current-password"></label><button>Sign in</button></form>
+
+{% elif view == 'first' %}
+<form method="post" action="/admin/first" class="card small"><h1>Choose your password</h1>{{ problem() }}{{ key() }}
+<p class="note">अपना नया पासवर्ड बनाइए। इसके बाद server वाला पुराना पासवर्ड काम नहीं करेगा।</p>
+<label>New password<small>कम से कम 12 अक्षर, जैसे तीन-चार शब्द मिलाकर</small><input type="password" name="new" required autofocus autocomplete="new-password"></label>
+<label>New password again<small>वही पासवर्ड दोबारा</small><input type="password" name="repeat" required autocomplete="new-password"></label><button>Save and continue</button></form>
+
+{% elif view == 'error' %}
+<div class="card small"><h1>{{ title }}</h1><p>{{ text }}</p><p><a href="/admin/">Admin खोलिए</a></p></div>
 
 {% elif view == 'enquiries' %}
 <h1>Enquiries</h1>
@@ -65,7 +74,7 @@
 <label>Your admin password again<small>सुरक्षा के लिए, सिर्फ script बदलते समय</small><input type="password" name="password" required autocomplete="current-password"></label><button>Save scripts</button></form>
 <form method="post" action="/admin/settings/password#password" class="card" id="password"><h2>Admin password</h2>{{ told('password') }}{{ key() }}
 <label>Present password<input type="password" name="password" required autocomplete="current-password"></label>
-<div class="two"><label>New password<small>कम से कम 12 अक्षर</small><input type="password" name="new" required minlength="12" autocomplete="new-password"></label><label>New password again<input type="password" name="repeat" required autocomplete="new-password"></label></div><button>Change password</button></form>
+<div class="two"><label>New password<small>कम से कम 12 अक्षर</small><input type="password" name="new" required autocomplete="new-password"></label><label>New password again<input type="password" name="repeat" required autocomplete="new-password"></label></div><button>Change password</button></form>
 <p class="note">Ads, Pixel, Analytics और chat visitor के "Accept" दबाने के बाद ही चलते हैं। UK और Europe में यह ज़रूरी है। इनमें से कुछ भी नहीं डालेंगे तो cookie का सवाल दिखेगा ही नहीं।</p>
 {% endif %}
 </main></body></html>

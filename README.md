@@ -36,7 +36,7 @@ Caddy must pass the original `Host` (its default) and `X-Forwarded-Proto`, becau
 
 ## Admin
 
-`https://erfreelancers.com/admin/`, sign in with `ADMIN_PASSWORD`. After the owner changes the password under Settings, the generated one stops working and a restart does not bring it back. If the new one is lost, run this on the server and sign in with `ADMIN_PASSWORD` again:
+`https://erfreelancers.com/admin/`, sign in with `ADMIN_PASSWORD`. The first sign-in only opens a page where the owner must choose their own password. From then on the generated one stops working and a restart does not bring it back. If the new one is lost, run this on the server and sign in with `ADMIN_PASSWORD` again:
 
 ```
 docker exec erfreelancers-app python -c "import sqlite3; c=sqlite3.connect('/data/enquiries.db'); c.execute('delete from settings where key=?', ('password',)); c.commit()"
