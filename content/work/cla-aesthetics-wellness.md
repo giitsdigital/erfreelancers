@@ -4,6 +4,9 @@ name: CLA Aesthetics & Wellness
 image: cla-aesthetics-wellness.webp
 alt: Home page of CLA Aesthetics and Wellness in South Hempstead, New York
 line: Website, admin area and continuing care for a studio in South Hempstead, NY
+place: South Hempstead, New York, USA
+sector: Medical aesthetics
+scope: Website, admin area, ongoing care
 link: https://www.cla-wellness.com/
 title: CLA Aesthetics & Wellness, NY: Site and Care
 desc: Er. Rajeev built and maintained the website of CLA Aesthetics & Wellness in South Hempstead, New York, including the admin area, media and enquiry forms.
@@ -25,5 +28,3 @@ A studio like this changes constantly. Treatments are added, photos are replaced
 ## What to look at
 
 The mood of the site is quiet and dark, which suits the studio. The part I would point another client to is less visible: the same person who built it was there for the updates.
-
-Delivered with PyTech Digital.

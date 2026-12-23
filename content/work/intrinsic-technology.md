@@ -4,6 +4,9 @@ name: Intrinsic Technology
 image: intrinsic-america.webp
 alt: Home page of Intrinsic Technology, a managed IT company in New York
 line: Redesign, content editor and technical SEO for a managed IT company, New York
+place: New York, USA
+sector: Managed IT and cybersecurity
+scope: Redesign, content editor, technical SEO
 link: https://intrinsicamerica.com/
 title: Intrinsic Technology, New York: Website Redesign
 desc: How Er. Rajeev redesigned the website of Intrinsic Technology, a managed IT company in New York, with a content editor, enquiry routes and technical SEO.
@@ -25,5 +28,3 @@ An IT company sells something its buyers can't see. The firm covers security, cl
 ## What to look at
 
 Open the menu and see how quickly you can reach one specific service. Then look at the industry pages, where the same company explains itself to different kinds of client.
-
-Delivered with PyTech Digital.

@@ -4,6 +4,10 @@ name: Bill4Pe
 image: bill4pe.webp
 alt: Bill4Pe website showing sample expense bills made from photos
 line: Android billing app that turns a photo of a bill into an expense invoice
+place: India
+sector: Business expenses
+scope: Android app, image recognition, UPI payment, invoices
+shots: bill4pe-phone.webp|The first screen on a phone
 link: https://play.google.com/store/apps/details?id=com.pytech.bill4pe
 linkword: app listing
 title: Bill4Pe: AI Billing App on Google Play
@@ -28,5 +32,3 @@ A rickshaw ride, a plate of lunch, two litres of petrol. India pays for these th
 ## Why I show it to clients abroad
 
 The payment system is Indian. The pattern isn't: a camera, an AI model, a person who confirms, and a document at the end. The same shape fits delivery notes, inspection reports and insurance claims anywhere.
-
-Delivered with PyTech Digital.

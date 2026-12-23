@@ -1,5 +1,4 @@
 kind: guide
-art: g-hire
 order: 1
 nav: How to hire a freelancer in India
 title: How to Hire a Freelancer in India: A Client's Checklist

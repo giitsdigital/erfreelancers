@@ -54,9 +54,9 @@ Ads, analytics, chat and other scripts load only after a visitor presses Accept.
 
 Text is in `content/`, one file for each page. Name, email and working hours are in `site.json`.
 
-- The owner does not want a photo of themselves on the site. The home page picture is `static/img/hero.svg` and the picture for shared links is `static/img/og.png`. LinkedIn is linked in one place only, just above the footer.
+- Design: white, one dark teal, one typeface (Mona Sans, self-hosted), no decorative pictures. The only images are real screens of the projects in `static/img/work/`. The owner does not want a photo of themselves on the site. LinkedIn is linked in one place only, just above the footer.
+- Logo: `tools/brand.py` draws the small Er mark and the name. `static/img/og.png` is the picture for shared links.
 - After any change: `pip install -r requirements-build.txt`, then `python build.py`. Set `updated: YYYY-MM-DD` in a page when its text really changes, so the sitemap stays truthful.
-- Pictures: `tools/scenes.py` draws the moving illustrations in `static/img/art/`, and `art.json` holds their descriptions.
 - Tests: `python test_site.py`
 
 ## Old addresses

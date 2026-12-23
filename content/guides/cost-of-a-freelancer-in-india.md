@@ -1,5 +1,4 @@
 kind: guide
-art: g-cost
 order: 2
 nav: What a freelancer in India costs
 title: Cost of a Freelancer in India in 2026: Web, App, AI

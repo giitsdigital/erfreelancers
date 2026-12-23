@@ -1,5 +1,4 @@
 kind: guide
-art: g-automate
 order: 8
 nav: What to automate first
 title: AI Automation for Small Business: What to Do First

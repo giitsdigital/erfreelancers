@@ -1,6 +1,5 @@
 kind: service
 group: main
-art: website
 order: 1
 nav: Websites
 line: Company sites, landing pages and web portals that load fast and are easy to edit

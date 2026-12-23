@@ -1,5 +1,4 @@
 kind: page
-art: line
 order: 3
 nav: How I work
 title: How I Work with Clients Abroad | Er. Rajeev, Freelancer

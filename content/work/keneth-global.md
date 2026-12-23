@@ -4,6 +4,9 @@ name: Keneth
 image: ecom-store.webp
 alt: Home page of the Keneth online store, showing roasted spices
 line: Online store for spices, home décor and jewellery, sold in India and Europe
+place: India and Europe
+sector: Online retail
+scope: Multi-currency store, payments, customer accounts
 link: https://ecom-store-c9e7.onrender.com
 linkword: store
 title: Keneth: Online Store for India and Europe
@@ -26,5 +29,3 @@ Three very different product families share one basket. A customer buying garam 
 ## What to look at
 
 Compare the spice pages with the jewellery pages. It is the same shop with the same code, and each still feels as if it was made for its product. The link opens the build on its staging address, which can take a minute to wake up.
-
-Delivered with PyTech Digital.

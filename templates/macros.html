@@ -1,12 +1,15 @@
-{% macro scene(name) %}{% set a = art_of(name) %}<img class="art" src="{{ a.src }}" alt="{{ a.alt }}" width="{{ a.w }}" height="{{ a.h }}" loading="lazy">{% endmacro %}
+{% macro shot(file, alt, w, h, eager=False) %}<img src="{{ asset('img/work/' ~ file) }}" alt="{{ alt }}" width="{{ w }}" height="{{ h }}"{% if eager %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>{% endmacro %}
 
-{% macro shot(w, eager=False) %}<img src="{{ asset('img/work/' ~ w.image) }}" alt="{{ w.alt }}" width="1000" height="{{ w.h or 604 }}"{% if not eager %} loading="lazy"{% endif %}>{% endmacro %}
+{# One project: a real screen of it beside the facts. #}
+{% macro project(w, heading='h3') %}<article class="project"><a class="screen" href="{{ url(w.slug) }}" tabindex="-1" aria-hidden="true">{{ shot(w.image, '', w.iw, w.ih) }}</a>
+<div><{{ heading }}><a href="{{ url(w.slug) }}">{{ w.name }}</a></{{ heading }}><p>{{ w.lead }}</p>{{ facts(w) }}</div></article>{% endmacro %}
 
-{% macro art(p, eager=False, thumb=False) %}<img class="art" src="{{ p.picture.src }}" alt="{{ '' if thumb else p.picture.alt }}" width="{{ p.picture.w }}" height="{{ p.picture.h }}"{% if eager %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>{% endmacro %}
+{% macro facts(w, live=False) %}<dl class="facts"><div><dt>Sector</dt><dd>{{ w.sector }}</dd></div><div><dt>Where</dt><dd>{{ w.place }}</dd></div><div><dt>Work</dt><dd>{{ w.scope }}</dd></div>{% if live %}<div><dt>Delivered</dt><dd>With my company, PyTech Digital</dd></div><div><dt>See it</dt><dd><a href="{{ w.link }}" rel="noopener">Open the live {{ w.linkword or 'site' }}</a></dd></div>{% endif %}</dl>{% endmacro %}
 
-{% macro tiles(list) %}<div class="tiles">{% for x in list %}<a href="{{ url(x.slug) }}">{{ art(x, thumb=True) }}<b>{{ x.nav }}</b><span>{{ x.line }}</span></a>{% endfor %}</div>{% endmacro %}
+{# A plain list of pages: name on the left, what it is on the right. #}
+{% macro index(list, text='line') %}<ul class="index">{% for x in list %}<li><a href="{{ url(x.slug) }}"><b>{{ x.nav if text == 'line' else x.h1 }}</b><span>{{ x[text] }}</span></a></li>{% endfor %}{{ caller() if caller else '' }}</ul>{% endmacro %}
 
-{% macro board(list) %}<div class="board">{% for x in list %}<a href="{{ url(x.slug) }}">{{ art(x, thumb=True) }}<b>{{ x.nav }}</b><span>{{ x.line }}</span><i aria-hidden="true">→</i></a>{% endfor %}</div>{% endmacro %}
+{% macro projects(list) %}<div class="scroll"><table class="projects"><thead><tr><th>Project</th><th>Sector</th><th>Where</th><th>Work</th></tr></thead><tbody>{% for w in list %}<tr><td><a href="{{ url(w.slug) }}">{{ w.name }}</a></td><td>{{ w.sector }}</td><td>{{ w.place }}</td><td>{{ w.scope }}</td></tr>{% endfor %}</tbody></table></div>{% endmacro %}
 
 {% macro ruler(rows) %}<div class="ruler" data-start="{{ s.hours.start }}" data-end="{{ s.hours.end }}" data-calls="{{ s.hours.calls_until }}">
 <div class="axis" aria-hidden="true"><span></span><div>{% for h in [6,9,12,15,18,21] %}<i style="left:{{ (h-5)/17*100 }}%">{{ h }}:00</i>{% endfor %}</div></div>
@@ -14,13 +17,14 @@
 {% endfor %}<p class="key"><span><i class="k day"></i>Your office day, 9:00 to 17:00</span><span><i class="k work"></i>My working day</span><span><i class="k calls"></i>Booked calls in my evening</span></p>
 </div>{% endmacro %}
 
-{% macro form(topic='') %}<form class="enquiry" action="/api/enquiry" method="post">
+{% macro ask(title, text, topic='') %}<section class="band ask" id="enquiry"><div class="split"><div><h2>{{ title }}</h2><p>{{ text }}</p><p class="direct"><a href="mailto:{{ s.email }}">{{ s.email }}</a><!--phone-lines--></p><!--booking--></div>
+<form class="enquiry" action="/api/enquiry" method="post">
 <div class="two"><label for="f-name">Your name<input id="f-name" name="name" required maxlength="100" autocomplete="name"></label>
 <label for="f-email">Email<input id="f-email" name="email" type="email" required maxlength="200" autocomplete="email"></label></div>
 <div class="two"><label for="f-country">Country<input id="f-country" name="country" maxlength="80" autocomplete="country-name"></label>
 <label for="f-need">What do you need?<select id="f-need" name="need">{% for o in ['Website','Mobile app','AI automation','Online store','WordPress work','SEO','Care for an existing site','Not sure yet'] %}<option{% if o == topic %} selected{% endif %}>{{ o }}</option>{% endfor %}</select></label></div>
-<label for="f-msg">Tell me about it<textarea id="f-msg" name="message" rows="5" required minlength="10" maxlength="5000" placeholder="What the business does, what you want built, any deadline or budget"></textarea></label>
+<label for="f-msg">About the project<textarea id="f-msg" name="message" rows="6" required minlength="10" maxlength="5000" placeholder="What the business does, what you want built, any deadline or budget"></textarea></label>
 <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
-<div class="send"><button>Send to Rajeev</button><p>Or write to <a href="mailto:{{ s.email }}">{{ s.email }}</a><!--phone-->. Your details are used only to answer you. <a href="{{ url('privacy') }}">Privacy</a></p><!--booking--></div>
+<div class="send"><button>Send to Rajeev</button><p>Your details are used only to answer you. <a href="{{ url('privacy') }}">Privacy</a></p></div>
 <p class="status" role="status"></p>
-</form>{% endmacro %}
+</form></div></section>{% endmacro %}

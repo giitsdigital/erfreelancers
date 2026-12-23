@@ -1,7 +1,6 @@
 kind: service
 group: special
 order: 15
-art: chatbot
 nav: AI chatbots
 line: Assistants that answer from your own documents and know when to stop
 title: AI Chatbot Freelancer in India | Er. Rajeev

@@ -8,7 +8,6 @@ DATA = pathlib.Path(os.environ.get("DATA_DIR", "/data"))
 URL, EMAIL = "https://erfreelancers.com", "rajeev@pytechdigital.com"  # what the built pages contain
 KEYS = ("phone", "whatsapp", "email", "gsc", "gsc_file", "meta_domain", "ads", "label", "ga", "pixel", "head", "chat", "password", "booking", "linkedin", "github", "price_web", "price_app", "price_ai", "price_shop")
 START = {"phone": "+91 97116 23561", "whatsapp": "+91 97116 23561", "linkedin": "https://www.linkedin.com/in/rajeev90/"}  # used until the owner saves something else, or empties it, in the admin
-ART = json.loads((ROOT / "_admin/art.json").read_text())
 SHELL = (ROOT / "_admin/guide.html").read_text()
 S = {}
 
@@ -105,12 +104,12 @@ def dress(t):
     if S["whatsapp"]: contact["wa"] = f'<a href="https://wa.me/{digits(S["whatsapp"])}" rel="noopener">WhatsApp</a>'
     said = ([f"call {contact['phone']}"] if "phone" in contact else []) + ([f"message me on {contact['wa']}"] if "wa" in contact else [])
     t = t.replace("<!--phone-->", ", or " + ", or ".join(said) if said else "").replace("<!--phone-lines-->", "".join("<br>" + v for v in contact.values()))
-    t = t.replace("<!--booking-->", f'<a class="plain" href="{e(S["booking"])}" rel="noopener">Book a call instead</a>' if S["booking"] else "")
+    t = t.replace("<!--booking-->", f'<a class="more" href="{e(S["booking"])}" rel="noopener">Book a call instead</a>' if S["booking"] else "")
     t = t.replace("<!--profiles-->", f'<br><a href="{e(S["github"])}" rel="me noopener">GitHub</a>' if S["github"] else "")
     # LinkedIn stands in one place only, just above the footer. The owner asked for that.
     t = t.replace("<!--linkedin-->", f'<p class="linkedin"><a href="{e(S["linkedin"])}" rel="me noopener">Connect with me on LinkedIn</a></p>' if S["linkedin"] else "")
     prices = "".join(f"<tr><td>{n}</td><td>{e(S[k])}</td></tr>" for k, n in PRICES if S[k])
-    t = t.replace("<!--prices-->", f'<section class="band mist"><div class="split"><div><h2>Where my prices start</h2><p>You get a fixed quote for your own project before you pay anything.</p></div><div class="scroll"><table><thead><tr><th>Work</th><th>From</th></tr></thead><tbody>{prices}</tbody></table></div></div></section>' if prices else "")
+    t = t.replace("<!--prices-->", f'<section class="band rule"><div class="split"><div><h2>Where my prices start</h2><p>You get a fixed quote for your own project before you pay anything.</p></div><div class="scroll"><table><thead><tr><th>Work</th><th>From</th></tr></thead><tbody>{prices}</tbody></table></div></div></section>' if prices else "")
     if S["phone"]: t = t.replace(f'"email": "{EMAIL}"', f'"email": "{EMAIL}", "telephone": {json.dumps(S["phone"])}')
     if S["email"] != EMAIL: t = t.replace(EMAIL, e(S["email"]))
     head = "".join(f'<meta name="{n}" content="{e(S[k])}">\n' for k, n in (("gsc", "google-site-verification"), ("meta_domain", "facebook-domain-verification")) if S[k])
@@ -136,10 +135,10 @@ def body_html(text, breaks=False):
 def guide_page(g):
     link = f"{URL}/guides/{g['slug']}/"; me = {"@type": "Person", "@id": URL + "/#rajeev", "name": "Rajeev", "url": URL + "/about/"}
     schema = {"@context": "https://schema.org", "@graph": [
-        {"@type": "Article", "headline": g["h1"], "description": g["descr"], "url": link, "mainEntityOfPage": link, "datePublished": g["born"], "dateModified": g["updated"], "image": f"{URL}/static/img/art/{g['art']}.svg", "author": me, "inLanguage": "en"},
+        {"@type": "Article", "headline": g["h1"], "description": g["descr"], "url": link, "mainEntityOfPage": link, "datePublished": g["born"], "dateModified": g["updated"], "image": f"{URL}/static/img/og.png", "author": me, "inLanguage": "en"},
         {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate((("Er. Rajeev", URL + "/"), ("Guides", URL + "/guides/"), (g["h1"], link)))]}]}
     e = lambda v: html.escape(v or "", quote=True)
-    parts = {"SLUG": e(g["slug"]), "TITLE": e(g["title"]), "DESC": e(g["descr"]), "H1": e(g["h1"]), "LEAD": e(g["lead"]), "ART": e(g["art"]), "ALT": e(ART.get(g["art"], "")), "BODY": body_html(g["body"] or ""), "SCHEMA": json.dumps(schema, ensure_ascii=False).replace("<", "\\u003c")}
+    parts = {"SLUG": e(g["slug"]), "TITLE": e(g["title"]), "DESC": e(g["descr"]), "H1": e(g["h1"]), "LEAD": e(g["lead"]), "BODY": body_html(g["body"] or ""), "SCHEMA": json.dumps(schema, ensure_ascii=False).replace("<", "\\u003c")}
     return re.sub(r"%%([A-Z0-9]+)%%", lambda m: parts.get(m[1], m[0]), SHELL)
 
 def live_guides():
@@ -155,7 +154,7 @@ def page(path):
     else: text = posts.page(path)
     if text is None: return None
     e = html.escape
-    if path == "guides/index.html": text = text.replace("<!--guides-->", "".join(f'<a href="/guides/{g["slug"]}/"><img class="art" src="/static/img/art/{e(g["art"])}.svg" alt="" width="480" height="320" loading="lazy"><div><b>{e(g["h1"])}</b><span>{e(g["lead"])}</span></div></a>' for g in live_guides()))
+    if path == "guides/index.html": text = text.replace("<!--guides-->", "".join(f'<li><a href="/guides/{g["slug"]}/"><b>{e(g["h1"])}</b><span>{e(g["lead"])}</span></a></li>' for g in live_guides()))
     elif path == "sitemap.xml": text = text.replace("</urlset>", "".join(f"<url><loc>{URL}/guides/{g['slug']}/</loc><lastmod>{g['updated']}</lastmod></url>\n" for g in live_guides()) + posts.sitemap() + "</urlset>")
     elif path == "llms.txt": text = text.replace(EMAIL, S["email"]) + "".join(f"- [{g['h1']}]({URL}/guides/{g['slug']}/): {g['descr']}\n" for g in live_guides()) + posts.llms()
     if path.endswith(".html"): text = dress(posts.fill(text, path))

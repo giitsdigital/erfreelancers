@@ -44,7 +44,6 @@
 {{ area('body', 'Text', '## से हेडिंग, - से लिस्ट, **bold**, और [शब्द](https://पता) से लिंक बनता है', g.body, 22) }}
 <div class="two">{{ line('title', 'Google title', '15 से 70 अक्षर', g.title) }}{{ line('slug', 'Address', 'खाली छोड़ेंगे तो हेडिंग से बनेगा। Publish के बाद नहीं बदलता।', g.slug) }}</div>
 {{ line('descr', 'Google description', '60 से 180 अक्षर', g.descr) }}
-<label>Picture<select name="art">{% for k, v in art.items() %}<option value="{{ k }}"{% if k == g.art %} selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
 <div class="row left"><button name="do" value="publish">{{ 'Save and keep live' if g.live else 'Publish' }}</button><button name="do" value="draft" class="quiet">{{ 'Take offline, keep as draft' if g.live else 'Save draft' }}</button>{% if g.id %}<a href="/admin/guides/{{ g.id }}/preview" target="_blank" rel="noopener">Preview the saved version</a>{% endif %}</div>
 {% if g.id %}<div class="row left end"><label class="tick"><input type="checkbox" name="sure" value="yes"> I am sure</label><button name="do" value="delete" class="danger">Delete</button></div>{% endif %}
 </form>
@@ -65,7 +64,7 @@
 {{ line('h1', 'Heading', 'पोस्ट का नाम, अंग्रेज़ी में' if kind == 'blog' else 'जैसे: Online booking for a dental clinic in Leeds', p.h1) }}
 {{ line('lead', 'Short summary', 'एक-दो वाक्य। हेडिंग के नीचे और list में दिखता है।', p.lead) }}
 <fieldset><legend>Cover photo</legend>{% if p.cover %}<img class="now" src="/media/{{ p.cover }}" alt="" width="240"><input type="hidden" name="cover" value="{{ p.cover }}"><label class="tick"><input type="checkbox" name="nocover" value="1"> यह फ़ोटो हटा दें</label>{% endif %}
-<label>{{ 'दूसरी फ़ोटो चुनिए' if p.cover else 'फ़ोटो चुनिए' }}<small>न डालें तो एक तैयार चित्र लगेगा</small><input type="file" name="coverfile" accept="image/jpeg,image/png,image/webp"></label>
+<label>{{ 'दूसरी फ़ोटो चुनिए' if p.cover else 'फ़ोटो चुनिए' }}<small>न डालें तो पोस्ट बिना फ़ोटो के दिखेगी</small><input type="file" name="coverfile" accept="image/jpeg,image/png,image/webp"></label>
 {{ line('cover_alt', 'Photo में क्या है', 'अंग्रेज़ी में कुछ शब्द, Google Images के लिए', p.cover_alt) }}</fieldset>
 {% if kind == 'case-studies' %}
 <div class="two">{{ line('client', 'Client name', 'नाम न बताना हो तो खाली छोड़ दीजिए', p.client) }}{{ line('sector', 'Sector', 'जैसे Clinic, New York', p.sector) }}</div>

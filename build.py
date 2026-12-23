@@ -1,5 +1,5 @@
 """Builds the site from content/ and templates/ into site/ (or a one-file preview with --preview DIR)."""
-import datetime as dt, hashlib, html, json, math, pathlib, re, shutil, sys
+import datetime as dt, hashlib, html, json, pathlib, re, shutil, sys
 from zoneinfo import ZoneInfo
 import jinja2, markdown
 
@@ -37,17 +37,6 @@ def ruler(name):
         rows.append({"city": c, "tz": CITIES[c], "bars": bars, "text": t})
     return rows
 
-def world():
-    """The hand-over map: cities, the paths between them and the daylight area at 14:00 UTC (the browser then draws the real one)."""
-    pt = lambda lon, lat: (round((lon + 170) * 4, 1), round((74 - lat) * 4, 1)); home = pt(77, 28.5); out = []
-    for name, lon, lat, dx, dy, anchor, far in (("Los Angeles", -118.2, 34, 0, 32, "middle", True), ("New York", -74, 40.7, 0, 32, "middle", False), ("London", 0, 51.5, -14, -10, "end", False), ("Berlin", 13.4, 52.5, 10, -16, "start", True), ("Gurgaon", 77, 28.5, 16, 36, "end", False)):
-        x, y = pt(lon, lat); lift = abs(home[0] - x) * .3
-        out.append({"name": name, "x": x, "y": y, "dx": dx, "dy": dy, "anchor": anchor, "far": far, "tz": CITIES.get(name, "Asia/Kolkata"), "arc": "" if name == "Gurgaon" else f"M{home[0]} {home[1]}Q{(home[0]+x)/2:.0f} {max(min(home[1], y) - lift, 6):.0f} {x} {y}"})
-    sun = math.radians(-23.4 * math.cos(2 * math.pi * (dt.date.fromisoformat(S["updated"]).timetuple().tm_yday + 10) / 365)); d = []
-    for lon in range(-170, 181, 10): d.append(pt(lon, math.degrees(math.atan(-math.cos(math.radians((14 - 12) * 15 + lon)) / math.tan(sun)))))
-    edge = 496 if sun < 0 else 0
-    return {"cities": out, "day": f"M0 {edge}" + "".join(f"L{x} {y}" for x, y in d) + f"L1400 {edge}z"}
-
 def zones_table():
     def cell(c, day):
         _, late, w, l = overlap(shift(c, day)); a = min(w[0], l[0]) if w[1] > w[0] else l[0]; b = max(w[1], l[1])
@@ -61,10 +50,10 @@ def asset(path):
     if path not in ver: ver[path] = hashlib.sha256((STATIC / path).read_bytes()).hexdigest()[:8]
     return f"/static/{path}?v={ver[path]}"
 
-ART = json.loads((ROOT / "art.json").read_text())  # picture name -> what it shows
-def art(name):
-    w, h = re.search(r'viewBox="0 0 (\d+) (\d+)"', (STATIC / f"img/art/{name}.svg").read_text()).groups()
-    return {"src": asset(f"img/art/{name}.svg"), "alt": ART[name], "w": w, "h": h}
+def screen(file):
+    """The size of a project screenshot, read from the WebP header."""
+    b = (STATIC / "img/work" / file).read_bytes(); assert b[12:16] == b"VP8 ", file
+    return int.from_bytes(b[26:28], "little") & 0x3fff, int.from_bytes(b[28:30], "little") & 0x3fff
 
 def load():
     pages = {}
@@ -107,7 +96,7 @@ def schema(p):
         area = {"hire-indian-freelancer-usa": ["United States"], "hire-indian-freelancer-uk": ["United Kingdom"], "hire-indian-freelancer-europe": ["Europe"], "website-freelancer-gurgaon": ["Gurugram"], "freelancer-delhi": ["Delhi"]}.get(p["slug"], ["United States", "United Kingdom", "Europe", "India"])
         graph.append({"@type": "Service", "name": p["h1"], "description": p["desc"], "url": here, "areaServed": area, "provider": {"@type": "Person", **me, "name": "Rajeev", "url": base + "/"}})
     if p["kind"] == "guide":
-        graph.append({"@type": "Article", "headline": p["h1"], "description": p["desc"], "url": here, "mainEntityOfPage": here, "datePublished": p.get("date", S["updated"]), "dateModified": p.get("updated", p.get("date", S["updated"])), "image": base + p["picture"]["src"].split("?")[0] if p["picture"] else base + "/static/img/og.png", "author": {"@type": "Person", **me, "name": "Rajeev", "url": base + "/about/"}, "inLanguage": "en"})
+        graph.append({"@type": "Article", "headline": p["h1"], "description": p["desc"], "url": here, "mainEntityOfPage": here, "datePublished": p.get("date", S["updated"]), "dateModified": p.get("updated", p.get("date", S["updated"])), "image": base + "/static/img/og.png", "author": {"@type": "Person", **me, "name": "Rajeev", "url": base + "/about/"}, "inLanguage": "en"})
     if p["slug"]:
         trail = [PAGES[""]] + ([p["parent"]] if p.get("parent") else []) + [p]
         graph.append({"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": "Er. Rajeev" if not q["slug"] else q["nav"], "item": base + q["path"]} for i, q in enumerate(trail)]})
@@ -115,7 +104,9 @@ def schema(p):
 
 PAGES = load()
 for p in PAGES.values():
-    if p["kind"] == "work": p.setdefault("nav", p["name"])
+    if p["kind"] == "work":
+        p.setdefault("nav", p["name"]); p["iw"], p["ih"] = screen(p["image"]); shots = [x.split("|") for x in p["shots"].split(" || ")] if p.get("shots") else []
+        p["shots"] = [dict(zip("wh", screen(f)), file=f, text=text) for f, text in shots]
 by = lambda kind: sorted((p for p in PAGES.values() if p["kind"] == kind), key=lambda p: p["order"])
 works = by("work")
 for p in PAGES.values():
@@ -125,11 +116,16 @@ for p in PAGES.values():
     elif p.get("work"): p["work"] = PAGES[p["work"]]
     if p.get("flow"):
         steps = p["flow"].split(" | "); names = ["Arrive", "Read", "Decide", "Reply", "Log"]; p["flow"] = list(zip(names, steps))
-for p in PAGES.values(): p["html"] = render_body(p); p["picture"] = art(p["art"]) if p.get("art") else None
+for p in PAGES.values():
+    p["html"] = render_body(p); p["toc"] = []
+    def anchor(m):
+        slug = re.sub(r"[^a-z0-9]+", "-", html.unescape(m[1]).lower()).strip("-"); p["toc"].append((slug, html.unescape(re.sub("<.*?>", "", m[1])))); return f'<h2 id="{slug}">{m[1]}</h2>'
+    p["html"] = re.sub(r"<h2>(.*?)</h2>", anchor, p["html"])
+    if len(p["toc"]) < 3: p["toc"] = []
 
 env = jinja2.Environment(loader=jinja2.FileSystemLoader(ROOT / "templates"), autoescape=lambda n: True, trim_blocks=True, undefined=jinja2.StrictUndefined if False else jinja2.Undefined)
 w, h = map(float, re.search(r'viewBox="0 0 (\S+) (\S+)"', (STATIC / "img/logo.svg").read_text()).groups())
-env.globals.update(world=world(), s=S, url=url, asset=asset, ruler=ruler, art_of=art, logo_w=int(w), services=by("service"), groups={g: [p for p in by("service") if p["group"] == g] for g in ("main", "special", "trade")}, markets=by("market"), places=by("place"), guides=by("guide"), works=works,
+env.globals.update(s=S, url=url, asset=asset, ruler=ruler, logo_w=int(w), services=by("service"), groups={g: [p for p in by("service") if p["group"] == g] for g in ("main", "special", "trade")}, markets=by("market"), places=by("place"), guides=by("guide"), works=works,
                    nav=[(x, PAGES[x]["nav"]) for x in ("services", "work", "how-i-work", "guides", "about")])
 
 def render(p):
@@ -144,16 +140,15 @@ def build():
              {"slug": "404", "path": "/404/", "kind": "page", "nav": "Not found", "noindex": True, "title": "Page not found | Er. Rajeev", "desc": "This page does not exist.", "h1": "This page isn't here", "lead": "The site was rebuilt in December 2026 and most old addresses are gone. These pages cover what people usually look for.", "html": "<ul>" + "".join(f'<li><a href="{url(x)}">{html.escape(PAGES[x]["nav"])}</a></li>' for x in ("services", "work", "guides", "contact")) + "</ul>", "related": []}]
     for p in list(PAGES.values()) + extra:
         f = out / ("404.html" if p["slug"] == "404" else (p["slug"] + "/index.html").lstrip("/")); f.parent.mkdir(parents=True, exist_ok=True); f.write_text(render(p))
-    # A blank guide and the picture list, which the admin uses for guides added on the server.
+    # Blank pages, which the server fills with what the owner writes in the admin.
     (out / "_admin").mkdir()
     blank = {"slug": "guides/%%SLUG%%", "path": "/guides/%%SLUG%%/", "kind": "guide", "parent": PAGES["guides"], "nav": "", "title": "%%TITLE%%", "desc": "%%DESC%%", "h1": "%%H1%%", "lead": "%%LEAD%%", "html": "%%BODY%%", "form": "yes",
-             "related": [PAGES[x] for x in ("services", "work", "how-i-work", "guides")], "picture": {"src": "/static/img/art/%%ART%%.svg", "alt": "%%ALT%%", "w": 480, "h": 320}}
+             "related": [PAGES[x] for x in ("services", "work", "how-i-work", "guides")]}
     (out / "_admin/guide.html").write_text(render(blank).replace(schema(blank), "%%SCHEMA%%"))
     for k, hub in HUBS.items():
         post = {"slug": k + "/%%SLUG%%", "path": f"/{k}/%%SLUG%%/", "kind": "post", "parent": hub, "nav": "", "title": "%%TITLE%%", "desc": "%%DESC%%", "h1": "%%H1%%", "lead": "%%LEAD%%", "html": "%%BODY%%", "form": "yes", "byline": "%%BYLINE%%", "og": "%%OG%%",
-                "related": [PAGES[x] for x in ("services", "work", "how-i-work", "guides")], "picture": {"src": "%%PIC%%", "alt": "%%ALT%%", "w": "%%W%%", "h": "%%H%%"}}
+                "related": [PAGES[x] for x in ("services", "work", "how-i-work", "guides")], "figure": "%%FIGURE%%"}
         (out / f"_admin/{k}.html").write_text(render(post).replace(schema(post), "%%SCHEMA%%")); (out / f"_admin/{k}-list.html").write_text(render(hub))
-    (out / "_admin/art.json").write_text(json.dumps({k: v for k, v in ART.items() if k.startswith("g-")}))
     order = [PAGES[""], *by("service"), *by("market"), *by("place"), *[p for p in by("page") if p["slug"]], *works, *by("guide")]
     assert len(order) == len(PAGES)
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f'<url><loc>{S["url"]}{p["path"]}</loc><lastmod>{p.get("updated", S["updated"])}</lastmod></url>\n' for p in order) + "</urlset>\n")
@@ -166,11 +161,11 @@ def preview(out):
     """Every page inside one HTML file, for looking at the design before launch."""
     import base64
     out = pathlib.Path(out); shutil.rmtree(out, ignore_errors=True); (out / "img").mkdir(parents=True)
-    [shutil.copytree(STATIC / "img" / d, out / "img" / d) for d in ("work", "art")]
-    for f in ("logo.svg", "icon.svg", "logo-light.svg", "hero.svg", "map-night.svg", "map-day.svg"):
+    shutil.copytree(STATIC / "img/work", out / "img/work")
+    for f in ("logo.svg", "icon.svg", "logo-light.svg"):
         if (STATIC / "img" / f).exists(): shutil.copy(STATIC / "img" / f, out / "img" / f)
-    font = "data:font/woff2;base64," + base64.b64encode((STATIC / "fonts/anek-latin.woff2").read_bytes()).decode()
-    css = (STATIC / "site.css").read_text().replace("fonts/anek-latin.woff2", font).replace("fonts/gabarito.woff2", "data:font/woff2;base64," + base64.b64encode((STATIC / "fonts/gabarito.woff2").read_bytes()).decode())
+    font = "data:font/woff2;base64," + base64.b64encode((STATIC / "fonts/mona-sans.woff2").read_bytes()).decode()
+    css = (STATIC / "site.css").read_text().replace("fonts/mona-sans.woff2", font)
     js = (STATIC / "site.js").read_text(); tpl = []; shell = ""
     for p in PAGES.values():
         doc = render(p); main = re.search(r'<main id="main">(.*?)</main>', doc, re.S)[1]
@@ -178,12 +173,12 @@ def preview(out):
         if not p["slug"]: shell = doc
     head, rest = shell.split('<main id="main">')[0], shell.split("</main>")[1]
     top = head[head.index('<a class="skip"'):]; foot = rest[:rest.index("<script")]
-    router = """const show=()=>{const h=location.hash.slice(1);if(h==='enquiry'||h==='main')return;const t=document.getElementById('p-'+h)||document.getElementById('p-home');const m=document.getElementById('main');m.replaceChildren(t.content.cloneNode(true));document.querySelectorAll('.menu').forEach(d=>d.open=false);document.querySelectorAll('nav a').forEach(a=>{const s=a.getAttribute('href').slice(1);h===s||h.startsWith(s+'--')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});scrollTo({top:0,behavior:'instant'});window.drawRulers();window.drawWorld()};document.addEventListener('click',e=>{const a=e.target.closest('a[href="#enquiry"]');if(a){e.preventDefault();document.getElementById('enquiry').scrollIntoView()}});addEventListener('hashchange',show);show();"""
+    router = """const show=()=>{const h=location.hash.slice(1);if(document.querySelector('#main #'+CSS.escape(h||'x')))return;const t=document.getElementById('p-'+h)||document.getElementById('p-home');const m=document.getElementById('main');m.replaceChildren(t.content.cloneNode(true));document.querySelectorAll('.menu').forEach(d=>d.open=false);document.querySelectorAll('nav a').forEach(a=>{const s=a.getAttribute('href').slice(1);h===s||h.startsWith(s+'--')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});scrollTo({top:0,behavior:'instant'});window.drawRulers()};document.addEventListener('click',e=>{const a=e.target.closest('main a[href^="#"]'),t=a&&document.querySelector('#main #'+CSS.escape(a.getAttribute('href').slice(1)||'x'));if(t){e.preventDefault();t.scrollIntoView()}});addEventListener('hashchange',show);show();"""
     (out / "index.html").write_text(f"""<!DOCTYPE html>
 <html lang="en" data-preview="1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Er. Rajeev site preview</title>
-<meta name="claude:search" content="A clickable preview of a personal freelancer website before launch, with every page, a live day and night world map and an enquiry form that does not send. Indigo and orange colours. Also: website mockup, site draft.">
+<meta name="claude:search" content="A clickable preview of a personal freelancer website before launch, with every page, project screenshots, shared working hours and an enquiry form that does not send. White, dark teal and one typeface. Also: website mockup, site draft.">
 <meta name="robots" content="noindex"><style>{css}
-.draft{{background:#12142e;color:#fff;text-align:center;font-size:15px;padding:8px 16px 5px}}</style></head><body>
+.draft{{background:#0b5a64;color:#fff;text-align:center;font-size:14px;padding:7px 16px}}</style></head><body>
 <div class="draft">Preview before launch. The form does not send yet.</div>{top}<main id="main"></main>{foot}{"".join(tpl)}
 <script>{js}</script><script>{router}</script></body></html>""")
     print("preview", round((out / "index.html").stat().st_size / 1024), "KB")

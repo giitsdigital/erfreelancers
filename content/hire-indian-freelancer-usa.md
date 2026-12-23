@@ -1,5 +1,4 @@
 kind: market
-art: usa
 order: 1
 nav: Clients in the USA
 title: Hire an Indian Freelancer from the USA | Er. Rajeev

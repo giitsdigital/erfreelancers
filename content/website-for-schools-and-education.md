@@ -1,7 +1,6 @@
 kind: service
 group: trade
 order: 22
-art: school
 nav: Schools and education
 line: Admissions sites, student portals and online exam practice
 title: School Website and Education App Freelancer | Er. Rajeev

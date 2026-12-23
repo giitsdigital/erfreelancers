@@ -1,6 +1,5 @@
 kind: guide
 order: 10
-art: g-gone
 nav: My developer disappeared
 title: Web Developer Disappeared? How to Get Your Site Back
 desc: What to do when your web developer stops replying: recover the domain, hosting and code in the right order, whom to contact, and what a new developer needs.

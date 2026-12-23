@@ -1,5 +1,4 @@
 kind: guide
-art: g-time
 order: 4
 nav: Working across time zones
 title: India Time Difference: Working Hours with US, UK, EU

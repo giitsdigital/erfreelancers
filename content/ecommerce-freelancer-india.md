@@ -1,6 +1,5 @@
 kind: service
 group: main
-art: store
 order: 4
 nav: Online stores
 line: Shopify, WooCommerce and custom shops with payments, tax and delivery set up

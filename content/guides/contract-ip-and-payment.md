@@ -1,5 +1,4 @@
 kind: guide
-art: g-contract
 order: 5
 nav: Contract, copyright and payment
 title: Freelancer in India: Contract, Copyright & Payment

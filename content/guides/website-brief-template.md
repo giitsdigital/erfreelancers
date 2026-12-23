@@ -1,5 +1,4 @@
 kind: guide
-art: g-brief
 order: 6
 nav: Website brief template
 title: Website Brief Template for Hiring a Freelancer

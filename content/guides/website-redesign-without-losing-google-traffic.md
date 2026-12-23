@@ -1,6 +1,5 @@
 kind: guide
 order: 11
-art: g-moving
 nav: Redesign without losing Google traffic
 title: Website Redesign Without Losing SEO: A Checklist
 desc: A website redesign checklist that protects your Google traffic: list old URLs, map redirects, keep good content, launch safely and watch the right reports.

@@ -1,5 +1,4 @@
 kind: guide
-art: g-app
 order: 7
 nav: App or website?
 title: Do You Need a Mobile App or a Website? A Simple Test

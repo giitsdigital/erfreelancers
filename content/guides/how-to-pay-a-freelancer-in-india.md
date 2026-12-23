@@ -1,6 +1,5 @@
 kind: guide
 order: 9
-art: g-pay
 nav: How to pay a freelancer in India
 title: How to Pay a Freelancer in India from Abroad
 desc: How to pay a freelancer in India from the USA, UK or Europe: transfer services, bank wires, PayPal and cards compared, with purpose codes and fraud checks.

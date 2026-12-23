@@ -1,7 +1,6 @@
 kind: service
 group: special
 order: 16
-art: webapp
 nav: Web apps and portals
 line: Customer portals, booking systems and internal tools behind a login
 title: Web App Developer in India, Freelance | Er. Rajeev

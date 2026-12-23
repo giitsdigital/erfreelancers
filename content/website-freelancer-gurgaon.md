@@ -1,5 +1,4 @@
 kind: place
-art: gurgaon
 order: 1
 nav: Gurgaon
 title: Website Freelancer in Gurgaon, India | Er. Rajeev

@@ -1,7 +1,6 @@
 kind: service
 group: special
 order: 14
-art: nodes
 nav: n8n workflows
 line: Workflows on your own server, with error alerts and a proper handover
 title: n8n Freelancer in India: Workflows and Self-Hosting

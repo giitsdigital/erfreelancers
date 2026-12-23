@@ -1,7 +1,6 @@
 kind: service
 group: special
 order: 11
-art: shopify
 nav: Shopify
 line: Theme work, app clean-up and moving an existing shop across
 title: Shopify Freelancer in India for US, UK & EU Stores

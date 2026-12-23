@@ -169,10 +169,10 @@ def one(gid):
     return g
 
 @router.get("/admin/guides/new")
-def new_guide(req: Request): return show("guide", csrf=guard(req), g={"id": 0, "art": "g-brief"}, art=store.ART)
+def new_guide(req: Request): return show("guide", csrf=guard(req), g={"id": 0})
 
 @router.get("/admin/guides/{gid}")
-def edit_guide(gid: int, req: Request): return show("guide", csrf=guard(req), g=one(gid), art=store.ART, saved=req.query_params.get("saved"))
+def edit_guide(gid: int, req: Request): return show("guide", csrf=guard(req), g=one(gid), saved=req.query_params.get("saved"))
 
 @router.get("/admin/guides/{gid}/preview")
 def preview(gid: int, req: Request): guard(req); return look(store.guide_page(one(gid)))
@@ -185,16 +185,15 @@ def look(t):
 
 @router.post("/admin/guides/{gid}")
 async def save_guide(gid: int, req: Request):
-    csrf, f = await form(req); g = {k: f.get(k, "").strip() for k in ("h1", "title", "descr", "lead", "body", "slug", "art")}
+    csrf, f = await form(req); g = {k: f.get(k, "").strip() for k in ("h1", "title", "descr", "lead", "body", "slug")}
     old = one(gid) if gid else None
     if f.get("do") == "delete" and gid:
-        if f.get("sure") != "yes": return show("guide", 422, csrf=csrf, g=old, art=store.ART, error="Tick the small box beside Delete first.")
+        if f.get("sure") != "yes": return show("guide", 422, csrf=csrf, g=old, error="Tick the small box beside Delete first.")
         with store.db() as con: con.execute("delete from guides where id=?", (gid,))
         store.pages.clear(); return RedirectResponse("/admin/guides", 303)
     live = 1 if f.get("do") == "publish" else 0
     for k in ("h1", "title", "descr", "lead"): g[k] = " ".join(g[k].split())
     g["slug"] = old["slug"] if old and old["born"] else re.sub(r"[^a-z0-9]+", "-", (g["slug"] or g["h1"]).lower()).strip("-")[:80]
-    g["art"] = g["art"] if g["art"] in store.ART else "g-brief"
     words = len(re.findall(r"\w+", g["body"])); wrong = []
     if not g["h1"] or not g["slug"]: wrong.append("Write the heading first.")
     if (store.ROOT / "guides" / g["slug"]).exists() and g["slug"]: wrong.append("The site already has a guide at this address. Change the heading or the address.")
@@ -206,10 +205,10 @@ async def save_guide(gid: int, req: Request):
             if not 60 <= len(g["descr"]) <= 180: wrong.append("The Google description should be 60 to 180 characters.")
             if not g["lead"]: wrong.append("Write the short answer that stands under the heading.")
             if con.execute("select 1 from guides where (title=? or descr=?) and id<>?", (g["title"], g["descr"], gid)).fetchone(): wrong.append("Another guide has the same title or description. Each page needs its own.")
-        if wrong: return show("guide", 422, csrf=csrf, g={**g, "id": gid, "live": old["live"] if old else 0, "born": old["born"] if old else ""}, art=store.ART, error=" ".join(wrong))
-        today = dt.date.today().isoformat(); vals = [*(g[k] for k in ("slug", "title", "h1", "descr", "lead", "body", "art")), live, (old["born"] if old else None) or (today if live else None), today]
-        if gid: con.execute("update guides set slug=?,title=?,h1=?,descr=?,lead=?,body=?,art=?,live=?,born=?,updated=? where id=?", (*vals, gid))
-        else: gid = con.execute("insert into guides(slug,title,h1,descr,lead,body,art,live,born,updated) values(?,?,?,?,?,?,?,?,?,?)", vals).lastrowid
+        if wrong: return show("guide", 422, csrf=csrf, g={**g, "id": gid, "live": old["live"] if old else 0, "born": old["born"] if old else ""}, error=" ".join(wrong))
+        today = dt.date.today().isoformat(); vals = [*(g[k] for k in ("slug", "title", "h1", "descr", "lead", "body")), live, (old["born"] if old else None) or (today if live else None), today]
+        if gid: con.execute("update guides set slug=?,title=?,h1=?,descr=?,lead=?,body=?,live=?,born=?,updated=? where id=?", (*vals, gid))
+        else: gid = con.execute("insert into guides(slug,title,h1,descr,lead,body,live,born,updated) values(?,?,?,?,?,?,?,?,?)", vals).lastrowid
     store.pages.clear()
     return RedirectResponse(f"/admin/guides/{gid}?saved={'live' if live else 'draft'}", 303)
 

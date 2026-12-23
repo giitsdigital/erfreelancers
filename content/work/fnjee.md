@@ -2,8 +2,12 @@ kind: work
 order: 5
 name: FNJEE
 image: fnjee.webp
-alt: Home page of FNJEE, an exam practice platform
+alt: Home page of FNJEE with a sample of the exam screen
 line: Exam practice platform and app with a realistic computer-based test
+place: India
+sector: Education
+scope: Exam platform, question import, mobile app
+shots: fnjee-exam.webp|The test screen, with question palette, timer and "mark for review" || fnjee-papers.webp|Test papers, filtered by exam and type || fnjee-phone.webp|The same site on a phone
 link: https://fnjee.com/
 title: FNJEE: Online Exam Platform and Mobile App
 desc: FNJEE is an exam practice platform by Er. Rajeev for India's NEET and JEE entrance tests, with a realistic test screen, question import tools and a mobile app.
@@ -27,5 +31,3 @@ Knowing the subject isn't enough. A candidate has about three hours, a wall of n
 ## What to look at
 
 Take the free demo test. Answer a few questions, mark one for review, and watch the palette change. Everything that makes this kind of software difficult is in that small grid.
-
-Delivered with PyTech Digital.

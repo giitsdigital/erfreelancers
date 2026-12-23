@@ -1,5 +1,4 @@
 kind: market
-art: europe
 order: 3
 nav: Clients in Europe
 title: Hire a Freelancer in India from Europe | Er. Rajeev

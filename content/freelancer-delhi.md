@@ -1,5 +1,4 @@
 kind: place
-art: delhi
 order: 2
 nav: Delhi
 title: Freelancer in Delhi, India for Websites & Apps | Er. Rajeev

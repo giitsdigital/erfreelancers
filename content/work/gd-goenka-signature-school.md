@@ -4,6 +4,9 @@ name: GD Goenka Signature School
 image: gd-goenka-signature-school.webp
 alt: Home page of GD Goenka Signature School with two pupils reading
 line: Admissions website for a day and boarding school on a 20-acre campus, Gurgaon
+place: Gurgaon, India
+sector: Education
+scope: Admissions website, on-page assistant
 link: https://goenkasig.onrender.com
 linkword: version
 title: GD Goenka Signature School: Admissions Website
@@ -29,5 +32,3 @@ A school has everything to say and a parent has five minutes. Curriculum, campus
 Go to the site as if you were a parent in another country. See how many steps it takes to learn what a boarder's week looks like and how to ask about a place.
 
 The link opens the version I delivered, on its staging address, which can take a minute to wake up. The school may show a newer site on its own domain.
-
-Delivered with PyTech Digital.

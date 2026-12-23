@@ -1,6 +1,5 @@
 kind: service
 group: main
-art: automation
 order: 3
 nav: AI automation
 line: Lead follow-up, document reading and assistants connected to the tools you use

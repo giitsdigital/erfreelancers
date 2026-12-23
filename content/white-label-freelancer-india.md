@@ -1,7 +1,6 @@
 kind: service
 group: special
 order: 18
-art: whitelabel
 nav: For agencies
 line: Quiet development help for design and marketing agencies, under your name
 title: White Label Web Developer in India for Agencies

@@ -1,6 +1,5 @@
 kind: service
 group: main
-art: care
 order: 7
 nav: Website care
 line: Updates, backups, small changes and rescue when the last developer has gone

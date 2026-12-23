@@ -1,7 +1,6 @@
 kind: service
 group: trade
 order: 21
-art: clinic
 nav: Clinics and med spas
 line: Calm pages, consultation booking and care with health information
 title: Medical Spa and Clinic Website Freelancer | Er. Rajeev

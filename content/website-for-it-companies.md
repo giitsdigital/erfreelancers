@@ -1,7 +1,6 @@
 kind: service
 group: trade
 order: 23
-art: office
 nav: IT and service companies
 line: Service pages for managed IT, security and other things buyers can't see
 title: Website Freelancer for IT & MSP Companies | Er. Rajeev

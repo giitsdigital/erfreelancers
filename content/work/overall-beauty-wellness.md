@@ -4,6 +4,9 @@ name: Overall Beauty & Wellness
 image: my-overall-beauty.webp
 alt: Home page of Overall Beauty and Wellness, dark with gold lettering
 line: Launch website with consultation booking for a nurse-owned practice, Farmingdale, NY
+place: Farmingdale, New York, USA
+sector: Aesthetic practice
+scope: Launch website, accounts, consultation booking
 link: https://www.myoverallbeauty.com/
 title: Overall Beauty & Wellness, NY: Launch Website
 desc: A launch website by Er. Rajeev for a nurse-owned aesthetic practice in Farmingdale, New York, with a treatment menu, accounts and consultation booking.
@@ -26,5 +29,3 @@ Someone considering an injectable treatment is choosing a person as much as a pr
 ## What to look at
 
 Notice that the consultation is offered everywhere and a price is not. The practice wants a conversation first, and the page is built around that choice.
-
-Delivered with PyTech Digital.

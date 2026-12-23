@@ -1,6 +1,5 @@
 kind: service
 group: main
-art: seo
 order: 6
 nav: SEO
 line: Technical fixes, page planning and content that deserves to be found

@@ -1,6 +1,5 @@
 kind: guide
 order: 13
-art: g-tools
 nav: n8n, Zapier or Make?
 title: n8n vs Zapier vs Make: Which One for a Small Team?
 desc: n8n, Zapier and Make compared for small businesses: how each counts usage, who can maintain it, where data lives, and a worked example of the difference.

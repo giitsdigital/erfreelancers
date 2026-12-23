@@ -4,6 +4,10 @@ name: Moonlight Neurocare
 image: moonlight-neurocare.webp
 alt: Home page of Moonlight Neurocare, a child therapy centre in Gurgaon
 line: Website and parent, teacher and staff portal for a child therapy centre, Gurgaon
+place: Gurgaon, India
+sector: Child therapy
+scope: Website, portal for parents, teachers and staff
+shots: moonlight-visit.webp|What to expect on a first visit || moonlight-phone.webp|The home page on a phone
 link: https://moonlightneurocare.com/
 title: Moonlight Neurocare: Website and Parent Portal
 desc: A website and connected parent, teacher and admin portal by Er. Rajeev for Moonlight Neurocare, a child therapy centre in Gurgaon, India.
@@ -26,5 +30,3 @@ A parent who searches for speech therapy is often anxious and doesn't know the v
 ## What to look at
 
 Read the words "No labels needed. Just a place to start." The structure of the site follows from that sentence.
-
-Delivered with PyTech Digital.

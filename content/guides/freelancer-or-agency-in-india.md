@@ -1,5 +1,4 @@
 kind: guide
-art: g-agency
 order: 3
 nav: Freelancer or agency?
 title: Freelancer or Agency in India: Which Should You Hire?

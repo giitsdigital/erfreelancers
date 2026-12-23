@@ -1,7 +1,6 @@
 kind: service
 group: special
 order: 12
-art: nextjs
 nav: React and Next.js
 line: Front ends, dashboards and fixing sites that search engines see as empty
 title: Next.js and React Freelancer in India | Er. Rajeev

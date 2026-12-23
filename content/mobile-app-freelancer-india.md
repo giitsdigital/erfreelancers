@@ -1,6 +1,5 @@
 kind: service
 group: main
-art: app
 order: 2
 nav: Mobile apps
 line: iPhone and Android apps, from first screen to store release

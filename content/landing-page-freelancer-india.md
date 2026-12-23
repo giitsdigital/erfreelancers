@@ -1,7 +1,6 @@
 kind: service
 group: special
 order: 13
-art: landing
 nav: Landing pages
 line: One page for one advert, with a form that works and a result you can count
 title: Landing Page Freelancer in India for Google & Meta Ads

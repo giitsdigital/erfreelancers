@@ -1,6 +1,5 @@
 kind: guide
 order: 12
-art: g-stores
 nav: Shopify or WooCommerce?
 title: Shopify or WooCommerce? How to Choose in 2026
 desc: Shopify or WooCommerce for a small store: running costs, control, checkout limits and upkeep compared, with a short test to decide and when to move.

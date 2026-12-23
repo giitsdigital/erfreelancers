@@ -25,29 +25,6 @@ window.drawRulers = () => {
   } catch { /* the server-drawn row stays */ }
 };
 window.drawRulers();
-// The world map: real daylight for this minute, and the local time in each city.
-window.drawWorld = () => {
-  const area = document.querySelector('#daylight path');
-  if (!area) return;
-  const now = new Date(), rad = Math.PI / 180, day = (now - Date.UTC(now.getUTCFullYear(), 0, 1)) / 864e5 + 1;
-  let sun = -23.44 * Math.cos(2 * Math.PI * (day + 10) / 365); if (Math.abs(sun) < .5) sun = sun < 0 ? -.5 : .5;
-  const hour = now.getUTCHours() + now.getUTCMinutes() / 60, edge = sun < 0 ? 496 : 0; let d = `M0 ${edge}`;
-  for (let lon = -170; lon <= 180; lon += 5) d += `L${(lon + 170) * 4} ${((74 - Math.atan(-Math.cos(((hour - 12) * 15 + lon) * rad) / Math.tan(sun * rad)) / rad) * 4).toFixed(1)}`;
-  area.setAttribute('d', d + `L1400 ${edge}z`);
-  document.querySelectorAll('.world [data-tz]').forEach(t => { t.textContent = ' ' + now.toLocaleTimeString('en-GB', { timeZone: t.dataset.tz, hour: '2-digit', minute: '2-digit' }); });
-};
-window.drawWorld(); setInterval(window.drawWorld, 20000);
-// Lets anyone stop the moving pictures. Each drawing has a still version at its #still address.
-const motion = document.getElementById('motion'), still = on => {
-  document.documentElement.classList.toggle('still', on);
-  document.querySelectorAll('img.art').forEach(i => { i.src = i.getAttribute('src').split('#')[0] + (on ? '#still' : ''); });
-  motion.textContent = on ? 'Play moving pictures' : 'Pause moving pictures';
-};
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  let off = false; try { off = localStorage.getItem('still') === '1'; } catch { /* storage is blocked */ }
-  motion.hidden = false; if (off) still(true);
-  motion.addEventListener('click', () => { off = !off; still(off); try { off ? localStorage.setItem('still', '1') : localStorage.removeItem('still'); } catch { /* storage is blocked */ } });
-}
 document.addEventListener('submit', async e => {
   const f = e.target;
   if (!f.matches('.enquiry')) return;

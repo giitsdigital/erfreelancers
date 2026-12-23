@@ -1,6 +1,5 @@
 kind: guide
 order: 14
-art: g-appcost
 nav: What an app costs to build
 title: What Does It Cost to Build an App with a Freelancer?
 desc: How to estimate the cost of building a mobile app with a freelancer: a method using hours and rates, what raises the price, store fees and yearly upkeep.

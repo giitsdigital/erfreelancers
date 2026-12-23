@@ -1,7 +1,6 @@
 kind: service
 group: special
 order: 17
-art: redesign
 nav: Website redesign
 line: A new site that keeps the visitors, rankings and links of the old one
 title: Website Redesign Freelancer in India | Er. Rajeev

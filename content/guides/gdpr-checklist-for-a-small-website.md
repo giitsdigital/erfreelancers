@@ -1,6 +1,5 @@
 kind: guide
 order: 15
-art: g-gdpr
 nav: GDPR checklist for a small site
 title: GDPR Checklist for a Small Business Website
 desc: A practical GDPR checklist for a small website: what to collect, cookie consent, privacy notice, forms, suppliers and working with a developer outside the EU.

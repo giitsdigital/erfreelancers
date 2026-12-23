@@ -3,8 +3,8 @@ import datetime as dt, html, io, json, re, secrets, time
 from PIL import Image, ImageOps
 import store
 
-KINDS = {"blog": {"name": "Blog", "one": "blog post", "type": "BlogPosting", "art": ("website", "A web page assembling itself on a laptop and a phone")},
-         "case-studies": {"name": "Case studies", "one": "case study", "type": "Article", "art": ("line", "A path with five steps: message, quote, first version, approval and handover")}}
+KINDS = {"blog": {"name": "Blog", "one": "blog post", "type": "BlogPosting"},
+         "case-studies": {"name": "Case studies", "one": "case study", "type": "Article"}}
 TEXTS = ("body", "problem", "work", "result")
 FIELDS = ("slug", "title", "h1", "descr", "lead", *TEXTS, "client", "sector", "link", "cover", "cover_alt")
 TABLE = f"""create table if not exists posts(id integer primary key, kind text not null, {", ".join(f"{k} text not null default ''" for k in FIELDS)}, live integer not null default 0, born text, updated text, unique(kind, slug));"""
@@ -48,20 +48,18 @@ def sized(out):
 def live(kind=None):
     with store.db() as con: return con.execute("select * from posts where live=1 and (? is null or kind=?) order by born desc, id desc", (kind, kind)).fetchall()
 
-def picture(p):
-    """Address, width, height and description of the picture at the top."""
-    m = PHOTO.fullmatch(p["cover"])
-    if m: return f"/media/{p['cover']}", m[1], m[2], p["cover_alt"] or p["h1"]
-    name, alt = KINDS[p["kind"]]["art"]; return f"/static/img/art/{name}.svg", 640, 460, alt
+def picture(p, alt=""):
+    """The cover photo, or nothing."""
+    m = PHOTO.fullmatch(p["cover"]); return f'<img src="/media/{p["cover"]}" alt="{e(alt)}" width="{m[1]}" height="{m[2]}"' if m else ""
 
 def card(p):
-    src, w, h, _ = picture(p); note = p["sector"] if p["kind"] == "case-studies" and p["sector"] else day(p["born"])
-    return f'<a href="{address(p)}"><img class="cover" src="{src}" alt="" width="{w}" height="{h}" loading="lazy"><b>{e(p["h1"])}</b><span>{e(note)}. {e(p["lead"])}</span></a>'
+    img = picture(p); note = p["sector"] if p["kind"] == "case-studies" and p["sector"] else day(p["born"])
+    return f'<article><a href="{address(p)}">{img + " loading=lazy>" if img else ""}<small>{e(note)}</small><b>{e(p["h1"])}</b><span>{e(p["lead"])}</span></a></article>'
 
 def post_page(p):
-    kind = KINDS[p["kind"]]; link = store.URL + address(p); born = p["born"] or dt.date.today().isoformat(); src, w, h, alt = picture(p)
+    kind = KINDS[p["kind"]]; link = store.URL + address(p); born = p["born"] or dt.date.today().isoformat(); img = picture(p, p["cover_alt"] or p["h1"])
     me = {"@type": "Person", "@id": store.URL + "/#rajeev", "name": "Rajeev", "url": store.URL + "/about/"}
-    share = store.URL + (src.replace(".webp", ".jpg") if p["cover"] else "/static/img/og.png")
+    share = store.URL + (f"/media/{p['cover']}".replace(".webp", ".jpg") if p["cover"] else "/static/img/og.png")
     schema = {"@context": "https://schema.org", "@graph": [
         {"@type": kind["type"], "headline": p["h1"], "description": p["descr"], "url": link, "mainEntityOfPage": link, "datePublished": born, "dateModified": max(p["updated"], born), "image": share, "author": me, "publisher": me, "inLanguage": "en"},
         {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate((("Er. Rajeev", store.URL + "/"), (kind["name"], f"{store.URL}/{p['kind']}/"), (p["h1"], link)))]}]}
@@ -69,7 +67,7 @@ def post_page(p):
     if p["kind"] == "case-studies":
         facts = [(n, e(v)) for n, v in (("Client", p["client"]), ("Sector", p["sector"])) if v] + ([("Live", f'<a href="{e(p["link"])}" rel="noopener">{e(re.sub("^https://(www[.])?|/$", "", p["link"]))}</a>')] if p["link"] else [])
         body = ('<dl class="facts">' + "".join(f"<div><dt>{n}</dt><dd>{v}</dd></div>" for n, v in facts) + "</dl>" if facts else "") + "".join(f"<h2>{n}</h2>{text(k)}" for k, n in (("problem", "The problem"), ("work", "What I did"), ("result", "The result")) if p[k])
-    parts = {"SLUG": e(p["slug"]), "TITLE": e(p["title"]), "DESC": e(p["descr"]), "H1": e(p["h1"]), "LEAD": e(p["lead"]), "BYLINE": f"By Er. Rajeev, {day(born)}", "PIC": src, "W": str(w), "H": str(h), "ALT": e(alt), "OG": share,
+    parts = {"SLUG": e(p["slug"]), "TITLE": e(p["title"]), "DESC": e(p["descr"]), "H1": e(p["h1"]), "LEAD": e(p["lead"]), "BYLINE": f"By Er. Rajeev, {day(born)}", "FIGURE": f'<section class="lede cover">{img} fetchpriority="high"></section>' if img else "", "OG": share,
              "BODY": body + (text("body") if p["body"] else ""), "SCHEMA": json.dumps(schema, ensure_ascii=False).replace("<", "\\u003c")}
     return re.sub(r"%%([A-Z0-9]+)%%", lambda m: parts.get(m[1], m[0]), (store.ROOT / f"_admin/{p['kind']}.html").read_text())
 
@@ -86,10 +84,10 @@ def fill(text, path):
     rows = live(); on = [k for k in KINDS if any(p["kind"] == k for p in rows)]
     link = lambda k, mark: f'<a href="/{k}/"{" aria-current=page" if mark and path.startswith(k + "/") else ""}>{KINDS[k]["name"]}</a>'
     text = text.replace("<!--nav-posts-->", "".join(link(k, True) for k in on)).replace("<!--foot-posts-->", "".join(link(k, False) for k in on))
-    band = lambda title, some, more: f'<section class="band"><h2>{title}</h2><div class="works posts">{"".join(map(card, some))}</div><p>{more}</p></section>' if some else ""
+    band = lambda title, some, more: f'<section class="band rule"><h2>{title}</h2><div class="posts">{"".join(map(card, some))}</div><p>{more}</p></section>' if some else ""
     cases = [p for p in rows if p["kind"] == "case-studies"]
-    text = text.replace("<!--latest-->", band("New here", rows[:3], " ".join(f'<a class="plain" href="/{k}/">All {"posts" if k == "blog" else "case studies"}</a>' for k in on)))
-    return text.replace("<!--cases-->", band("Case studies", cases[:3], '<a class="plain" href="/case-studies/">All case studies</a>'))
+    text = text.replace("<!--latest-->", band("New here", rows[:3], " ".join(f'<a class="more" href="/{k}/">All {"posts" if k == "blog" else "case studies"}</a>' for k in on)))
+    return text.replace("<!--cases-->", band("Case studies", cases[:3], '<a class="more" href="/case-studies/">All case studies</a>'))
 
 def sitemap():
     rows = live(); out = ""

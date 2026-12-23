@@ -1,6 +1,5 @@
 kind: service
 group: main
-art: wordpress
 order: 5
 nav: WordPress
 line: New builds, rescues and speed work, without a pile of plugins

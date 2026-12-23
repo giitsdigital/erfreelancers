@@ -16,8 +16,6 @@ Rajeev, freelancer, Gurgaon, India. Write to [rajeev@pytechdigital.com](mailto:r
 
 **When you visit:** the server briefly uses your IP address to deliver pages and to limit abuse of the form. It isn't stored with your enquiry.
 
-**In your browser:** if you pause the moving pictures, your browser remembers that choice. It isn't sent anywhere.
-
 Fonts and images come from this site itself.
 
 ## Cookies and other companies
