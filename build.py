@@ -1,12 +1,11 @@
-"""Builds the site from content/ and templates/ into site/ (or a one-file preview with --preview DIR)."""
-import datetime as dt, hashlib, html, json, pathlib, re, shutil, sys
+"""Builds the site from content/ and templates/ into site/."""
+import datetime as dt, hashlib, html, json, pathlib, re, shutil
 from zoneinfo import ZoneInfo
 import jinja2, markdown
 
 ROOT = pathlib.Path(__file__).parent
 S = json.loads((ROOT / "site.json").read_text())
 STATIC = ROOT / "static"
-PREVIEW = "--preview" in sys.argv
 
 CITIES = {"New York": "America/New_York", "Chicago": "America/Chicago", "Los Angeles": "America/Los_Angeles", "London": "Europe/London",
           "Lisbon": "Europe/Lisbon", "Berlin": "Europe/Berlin", "Helsinki": "Europe/Helsinki"}
@@ -46,7 +45,6 @@ def zones_table():
 
 ver = {}
 def asset(path):
-    if PREVIEW: return path
     if path not in ver: ver[path] = hashlib.sha256((STATIC / path).read_bytes()).hexdigest()[:8]
     return f"/static/{path}?v={ver[path]}"
 
@@ -66,7 +64,7 @@ def load():
         p["order"] = int(p.get("order", 99)); p["body"] = body; pages[p["slug"]] = p
     return pages
 
-# Lists for what the owner writes in the admin. They go live with the first post.
+# Lists for what the owner writes in the admin.
 HUBS = {"blog": {"nav": "Blog", "title": "Blog: Websites, Apps and AI Automation | Er. Rajeev", "desc": "Short, practical posts by Er. Rajeev, a freelancer in India, about websites, mobile apps, SEO and AI automation for small businesses.", "h1": "Blog", "lead": "What I learn while building websites, apps and automation for clients, written down so you can use it."},
         "case-studies": {"nav": "Case studies", "title": "Case Studies: Websites, Apps and AI | Er. Rajeev", "desc": "Projects by Er. Rajeev, a freelancer in India, told from start to finish: what the client needed, what was built and what changed afterwards.", "h1": "Case studies", "lead": "What the client needed, what I built and what changed afterwards."}}
 for k, v in HUBS.items(): v.update(slug=k, path=f"/{k}/", kind="page", hub=True, html="", form="yes", related=[])
@@ -74,7 +72,7 @@ for k, v in HUBS.items(): v.update(slug=k, path=f"/{k}/", kind="page", hub=True,
 def url(slug):
     if slug in HUBS: return HUBS[slug]["path"]
     if slug not in PAGES: raise SystemExit(f"Link to a page that does not exist: {slug}")
-    return ("#" + (slug.replace("/", "--") or "home")) if PREVIEW else PAGES[slug]["path"]
+    return PAGES[slug]["path"]
 
 def render_body(p):
     text = p["body"].replace("{{zones}}", zones_table()).replace("{{tracking}}", "<!--tracking-->\nThis site has no advertising, no analytics and no tracking cookies.\n\n<!--/tracking-->")
@@ -130,7 +128,7 @@ env.globals.update(s=S, url=url, asset=asset, ruler=ruler, logo_w=int(w), servic
 
 def render(p):
     p["schema"] = jinja2.utils.markupsafe.Markup(schema(p))
-    return env.get_template("home.html" if p["slug"] == "" else "page.html").render(p=p)
+    return env.get_template({"home": "home.html", "post": "post.html"}.get("home" if p["slug"] == "" else p["kind"], "page.html")).render(p=p)
 
 def build():
     out = ROOT / "site"
@@ -147,7 +145,7 @@ def build():
     (out / "_admin/guide.html").write_text(render(blank).replace(schema(blank), "%%SCHEMA%%"))
     for k, hub in HUBS.items():
         post = {"slug": k + "/%%SLUG%%", "path": f"/{k}/%%SLUG%%/", "kind": "post", "parent": hub, "nav": "", "title": "%%TITLE%%", "desc": "%%DESC%%", "h1": "%%H1%%", "lead": "%%LEAD%%", "html": "%%BODY%%", "form": "yes", "byline": "%%BYLINE%%", "og": "%%OG%%",
-                "related": [PAGES[x] for x in ("services", "work", "how-i-work", "guides")], "figure": "%%FIGURE%%"}
+                "related": []}
         (out / f"_admin/{k}.html").write_text(render(post).replace(schema(post), "%%SCHEMA%%")); (out / f"_admin/{k}-list.html").write_text(render(hub))
     order = [PAGES[""], *by("service"), *by("market"), *by("place"), *[p for p in by("page") if p["slug"]], *works, *by("guide")]
     assert len(order) == len(PAGES)
@@ -157,31 +155,4 @@ def build():
     (out / "llms.txt").write_text(f"# Er. Rajeev\n\n> {PAGES['']['desc']} Based in {S['city']}. Contact: {S['email']}\n\n## Services\n" + "\n".join(map(row, by("service"))) + "\n\n## For clients abroad\n" + "\n".join(map(row, by("market") + by("place"))) + "\n\n## Projects\n" + "\n".join(map(row, works)) + "\n\n## Guides\n" + "\n".join(map(row, by("guide"))) + "\n")
     print(len(order), "pages built")
 
-def preview(out):
-    """Every page inside one HTML file, for looking at the design before launch."""
-    import base64
-    out = pathlib.Path(out); shutil.rmtree(out, ignore_errors=True); (out / "img").mkdir(parents=True)
-    shutil.copytree(STATIC / "img/work", out / "img/work")
-    for f in ("logo.svg", "icon.svg", "logo-light.svg"):
-        if (STATIC / "img" / f).exists(): shutil.copy(STATIC / "img" / f, out / "img" / f)
-    font = "data:font/woff2;base64," + base64.b64encode((STATIC / "fonts/mona-sans.woff2").read_bytes()).decode()
-    css = (STATIC / "site.css").read_text().replace("fonts/mona-sans.woff2", font)
-    js = (STATIC / "site.js").read_text(); tpl = []; shell = ""
-    for p in PAGES.values():
-        doc = render(p); main = re.search(r'<main id="main">(.*?)</main>', doc, re.S)[1]
-        tpl.append(f'<template id="p-{p["slug"].replace("/", "--") or "home"}" data-title="{html.escape(p["title"])}">{main}</template>')
-        if not p["slug"]: shell = doc
-    head, rest = shell.split('<main id="main">')[0], shell.split("</main>")[1]
-    top = head[head.index('<a class="skip"'):]; foot = rest[:rest.index("<script")]
-    router = """const show=()=>{const h=location.hash.slice(1);if(document.querySelector('#main #'+CSS.escape(h||'x')))return;const t=document.getElementById('p-'+h)||document.getElementById('p-home');const m=document.getElementById('main');m.replaceChildren(t.content.cloneNode(true));document.querySelectorAll('.menu').forEach(d=>d.open=false);document.querySelectorAll('nav a').forEach(a=>{const s=a.getAttribute('href').slice(1);h===s||h.startsWith(s+'--')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});scrollTo({top:0,behavior:'instant'});window.drawRulers()};document.addEventListener('click',e=>{const a=e.target.closest('main a[href^="#"]'),t=a&&document.querySelector('#main #'+CSS.escape(a.getAttribute('href').slice(1)||'x'));if(t){e.preventDefault();t.scrollIntoView()}});addEventListener('hashchange',show);show();"""
-    (out / "index.html").write_text(f"""<!DOCTYPE html>
-<html lang="en" data-preview="1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Er. Rajeev site preview</title>
-<meta name="claude:search" content="A clickable preview of a personal freelancer website before launch, with every page, project screenshots, shared working hours and an enquiry form that does not send. White, dark teal and one typeface. Also: website mockup, site draft.">
-<meta name="robots" content="noindex"><style>{css}
-.draft{{background:#0b5a64;color:#fff;text-align:center;font-size:14px;padding:7px 16px}}</style></head><body>
-<div class="draft">Preview before launch. The form does not send yet.</div>{top}<main id="main"></main>{foot}{"".join(tpl)}
-<script>{js}</script><script>{router}</script></body></html>""")
-    print("preview", round((out / "index.html").stat().st_size / 1024), "KB")
-
-if __name__ == "__main__":
-    preview(sys.argv[sys.argv.index("--preview") + 1]) if PREVIEW else build()
+if __name__ == "__main__": build()

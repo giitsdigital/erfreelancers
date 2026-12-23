@@ -32,7 +32,7 @@ for u in urls:
     assert f'<link rel="canonical" href="https://erfreelancers.com{u}">' in h and 'name="robots"' not in h, u
     assert all("alt" in i and i.get("width") for i in p.imgs), u
     assert set(re.findall(r"tel:(\S+?)\"|wa\.me/(\d+)", h)) == {("+919711623561", ""), ("", "919711623561")}, f"phone number: {u}"
-    assert h.count("linkedin.com") == 1 and 'LinkedIn</a></p><footer' in h and "/img/rajeev" not in h and 'href="/blog/' not in h, f"LinkedIn or photo: {u}"
+    assert h.count("linkedin.com") == 1 and 'LinkedIn</a></p><footer' in h and "/img/rajeev" not in h and 'href="/blog/' in h and 'href="/case-studies/' in h, f"LinkedIn or photo: {u}"
     json.loads(re.search(r'ld\+json">(.*?)</script>', h, re.S)[1])
     for l in [x for x in p.links if x.startswith("/")] + [i["src"] for i in p.imgs]:
         assert c.get(l).status_code == 200, (u, l)
@@ -43,7 +43,7 @@ assert set(urls) <= linked, set(urls) - linked
 sim = sorted(((len(words[a] & words[b]) / min(len(words[a]), len(words[b])), a, b) for a, b in combinations(urls, 2)), reverse=True)[:3]
 print("  most alike:", [(round(s, 2), a, b) for s, a, b in sim]); 
 
-for u, code in {"/nope/": 404, "/india/pune/": 410, "/locations/france/paris/": 410, "/freelance-crm-developer/india/delhi/": 410, "/blog/x/": 410, "/blog/": 404, "/case-studies/": 404, "/static/img/rajeev.jpg": 404, "/media/x.webp": 404, "/_admin/blog.html": 404, "/404.html": 404, "/../server/app.py": 404, "/%2e%2e/server/app.py": 404, "/thanks/": 200, "/llms.txt": 200, "/robots.txt": 200, "/favicon.ico": 200}.items():
+for u, code in {"/nope/": 404, "/india/pune/": 410, "/locations/france/paris/": 410, "/freelance-crm-developer/india/delhi/": 410, "/blog/x/": 410, "/blog/": 200, "/case-studies/": 200, "/case-studies/x/": 404, "/static/img/rajeev.jpg": 404, "/media/x.webp": 404, "/_admin/blog.html": 404, "/404.html": 404, "/../server/app.py": 404, "/%2e%2e/server/app.py": 404, "/thanks/": 200, "/llms.txt": 200, "/robots.txt": 200, "/favicon.ico": 200}.items():
     assert c.get(u).status_code == code, (u, c.get(u).status_code)
 for a, b in server.OLD["redirect"].items():
     r = c.get(a); assert r.status_code == 301 and c.get(r.headers["location"]).status_code == 200, a
@@ -116,24 +116,28 @@ import html as H_; body = H_.unescape(re.search(r'name="body"[^>]*>\n(.*?)</text
 assert "x</script>\n\n![A  desk](/media/" in body and "-1067x1600.webp" in pic, (body[:90], pic)
 im = c.get(f"/media/{pic}"); assert im.headers["content-type"] == "image/webp" and b"private place" not in im.content and "immutable" in im.headers["cache-control"]
 r = up("/admin/blog/0", {**b, "body": body, "cover": cover, "do": "draft"}); pid = r.headers["location"].split("?")[0]; u = "/blog/how-long-does-a-small-website-take/"
-assert c.get(u).status_code == 410 and c.get("/blog/").status_code == 404 and "/blog/" not in home() + c.get("/sitemap.xml").text and "How long" in get(pid + "/preview").text
+assert c.get(u).status_code == 410 and u not in c.get("/blog/").text + home() + c.get("/sitemap.xml").text and "How long" in get(pid + "/preview").text
 assert up(pid, {**b, "body": body, "cover": cover, "do": "publish", "date": "2026-12-01"}).headers["location"].endswith("live")
 h = c.get(u).text; p = P(); p.feed(h); assert "<script>x" not in h and "%%" not in h and "<br" in h and p.h1 == 1 and "1 December 2026" in h and all(i.get("width") and "alt" in i for i in p.imgs) and f"{cover[:-5]}.jpg" in h and h.count('aria-current="page"') + h.count("aria-current=page") == 2
 j = json.loads(re.search(r'ld\+json">(.*?)</script>', h, re.S)[1])["@graph"][0]; assert j["@type"] == "BlogPosting" and j["datePublished"] == "2026-12-01" and c.get(j["image"].removeprefix("https://erfreelancers.com")).headers["content-type"] == "image/jpeg"
-for x in ("/", "/blog/", "/sitemap.xml", "/llms.txt"): assert u in c.get(x).text, x
-assert '<a href="/blog/"' in c.get("/about/").text and "/case-studies/" not in home()
+for x in ("/blog/", "/sitemap.xml", "/llms.txt"): assert u in c.get(x).text, x
 s = {"h1": "Online booking for a clinic", "lead": "Patients now book by themselves.", "sector": "Clinic, UK", "client": "A & B <clinic>", "link": "example.com/x", "problem": long, "work": "- one\n- two", "result": ""}
 assert up("/admin/case-studies/0", {**s, "do": "publish"}).status_code == 422 and up("/admin/case-studies/0", {**s, "link": "javascript:alert(1)", "do": "draft"}).status_code == 422
 r = up("/admin/case-studies/0", {**s, "result": "Fewer calls.", "do": "publish"}); sid = r.headers["location"].split("?")[0]; v = "/case-studies/online-booking-for-a-clinic/"
 h = c.get(v).text; assert "A &amp; B &lt;clinic&gt;" in h and "<h2>The result</h2>" in h and "https://example.com/x" in h and "<li>one" in h and v in c.get("/work/").text and v in c.get("/case-studies/").text and v in home() and c.get(v[:-1]).status_code == 301
-assert get(sid.replace("case-studies", "blog")).status_code == 404 and up(sid, {**s, "slug": "other", "result": "Fewer calls.", "do": "draft"}).status_code == 303 and c.get(v).status_code == 404 and "/case-studies/" not in home()
+assert get(sid.replace("case-studies", "blog")).status_code == 404 and up(sid, {**s, "slug": "other", "result": "Fewer calls.", "do": "draft"}).status_code == 303 and c.get(v).status_code == 404 and v not in home()
 old = server.posts.folder() / pic; os.utime(old, (1, 1)); server.posts.tidy(); assert old.exists()
 assert up(pid, {"do": "delete"}).status_code == 422 and up(pid, {"do": "delete", "sure": "yes"}).status_code == 303 and c.get(u).status_code == 410
 server.posts.tidy(); assert not old.exists() and server.posts.known(cover)
+# the first posts: three of each, added once, and gone for good when the owner deletes them
+with server.store.db() as con: first = con.execute("select id, kind from posts where live=1 order by id").fetchall()
+assert sorted(r["kind"] for r in first) == ["blog"] * 3 + ["case-studies"] * 3
+for r in first: assert up(f"/admin/{r['kind']}/{r['id']}", {"do": "delete", "sure": "yes"}).status_code == 303
+server.posts.seed(); server.store.pages.clear(); h = c.get("/blog/"); assert h.status_code == 200 and 'content="noindex"' in h.text and "/blog/</loc>" not in c.get("/sitemap.xml").text and "From the blog" not in home()
 NEW = "my-own-long-password"
 assert post("/admin/settings/password", {"password": PW, "new": "short", "repeat": "short"}).status_code == 422 and post("/admin/settings/password", {"password": PW, "new": NEW, "repeat": NEW}).headers["location"] == "/admin/login"
 server.store.load(); assert NEW not in str(server.store.S) and c.post("/admin/login", data={"password": PW}, headers=H).status_code == 401 and c.post("/admin/login", data={"password": FIRST}, headers=H).status_code == 401 and c.post("/admin/login", data={"password": NEW + " "}, headers=H).status_code == 303
 assert c.get("/api/health").status_code == 200 and len(list(pathlib.Path(os.environ["DATA_DIR"], "backups").glob("*.db"))) == 1
 assert post("/admin/logout", {}).status_code == 303 and get("/admin/").status_code == 303
 assert [c.post("/admin/login", data={"password": "x"}, headers=H).status_code for _ in range(11)][-1] == 429
-print(len(urls), "pages and the server passed")
+print(len(urls), "addresses and the server passed")

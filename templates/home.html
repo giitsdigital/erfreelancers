@@ -1,13 +1,21 @@
 {% extends 'base.html' %}{% import 'macros.html' as m with context %}
 {% block main %}
-<section class="hero"><h1>{{ p.h1 }}</h1>
-<div class="split"><p class="acts"><a class="btn" href="{{ url('contact') }}">Tell me what you need</a><a class="more" href="{{ url('work') }}">See the work</a></p><p class="lead">{{ p.lead }}</p></div></section>
-<section class="basics"><dl><div><dt>Based in</dt><dd>Gurgaon, India (UTC+5:30)</dd></div><div><dt>Working with</dt><dd>Businesses in the USA, UK and Europe</dd></div><div><dt>Quotes in</dt><dd>US dollars, pounds or euros</dd></div><div><dt>Terms</dt><dd>Fixed scope, staged payments, full ownership</dd></div></dl></section>
-<section class="band"><div class="split head"><h2>Selected work</h2><p>Every project here is a real business, and each page links to something you can open and test. Three of the clients are in New York State.</p></div>
-{% for w in works if w.name in ('Intrinsic Technology', 'FNJEE', 'Keneth', 'Moonlight Neurocare') %}{{ m.project(w) }}{% endfor %}
-<p class="end"><a class="more" href="{{ url('work') }}">All eight projects</a></p></section>
+<section class="hero"><div class="say"><h1>A senior freelancer in India for <em data-word="web">websites</em>, <em data-word="app">apps</em> and <em data-word="ai">AI&nbsp;automation</em></h1>
+<p class="lead">{{ p.lead }}</p><p class="acts"><a class="btn" href="{{ url('contact') }}">Tell me what you need</a><a class="more" href="{{ url('work') }}">See the work</a></p></div>
+<div class="stage" data-scene="web"><div class="light" aria-hidden="true"></div>
+<div class="scene web" aria-hidden="true"><div class="browser"><p><i></i><i></i><i></i></p><div><div class="reel">{% for f in ('intrinsic-america.webp', 'moonlight-neurocare.webp', 'ecom-store.webp') %}{{ m.shot(f, '', 1000, 604, True) }}{% endfor %}</div></div></div></div>
+<div class="scene app" aria-hidden="true">{% for f in ('bill4pe-phone.webp', 'fnjee-phone.webp') %}<div class="phone">{{ m.shot(f, '', 780, 1560) }}</div>{% endfor %}</div>
+<div class="scene ai" aria-hidden="true"><div class="note"><small>New message</small>Do you deliver to Manchester before Friday? We need 40 boxes.</div>
+<div class="note"><small>AI reads it</small><span class="tags"><b>Delivery</b><b>Manchester</b><b>40 boxes</b><b>This week</b></span></div>
+<div class="note"><small>Draft reply</small><span class="typed">Yes, 40 boxes can reach you on Thursday.</span><span class="yes"><b>Approve</b><b>Sent</b></span></div></div>
+<div class="tabs"><div role="group" aria-label="What I build">{% for k, t in (('web', 'Websites'), ('app', 'Apps'), ('ai', 'AI automation')) %}<button type="button" data-show="{{ k }}"{% if k == 'web' %} aria-pressed="true"{% else %} aria-pressed="false"{% endif %}>{{ t }}</button>{% endfor %}</div><button type="button" class="hold" aria-label="Pause the animation"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path class="ii" d="M4 2h3v12H4zM9 2h3v12H9z"/><path class="go-on" d="M4 2l10 6-10 6z"/></svg></button></div>
+</div></section>
+<section class="strip clocks" aria-label="Time now"><dl>{% for city, tz, text in (('Gurgaon, my desk', 'Asia/Kolkata', 'Working day 10:00 to 19:00'), ('New York', 'America/New_York', 'We talk in your morning'), ('London', 'Europe/London', 'We share your morning'), ('Berlin', 'Europe/Berlin', 'We share most of your day')) %}<div data-tz="{{ tz }}"><dt>{{ city }}</dt><dd><time></time><small>{{ text }}</small><i class="sky" aria-hidden="true"><u></u></i></dd></div>{% endfor %}</dl></section>
+<section class="band"><div class="split head"><h2>Selected work</h2><p>Every project here is a real business, and each page links to something you can open and test. Three of the clients are in New York State. <a class="more" href="{{ url('work') }}">All eight projects</a></p></div>
+<div class="stack">{% for w in works if w.name in ('Intrinsic Technology', 'FNJEE', 'Keneth', 'Moonlight Neurocare') %}{{ m.project(w) }}{% endfor %}</div></section>
 <section class="band rule"><div class="split"><div class="stick"><h2>What I do</h2><p>Most projects need two or three of these together. Describe the problem, and I will tell you what I would build first.</p><p><a class="more" href="{{ url('services') }}">All services</a></p></div>{{ m.index(groups.main) }}</div></section>
-<section class="band dark"><div class="split"><div class="stick"><h2>Settled before work begins</h2></div><div class="terms">{{ p.html|safe }}</div></div></section>
+<!--cases-->
+<section class="band dark"><div class="light" aria-hidden="true"></div><div class="split"><div class="stick"><h2>Settled before work begins</h2></div><div class="terms">{{ p.html|safe }}</div></div></section>
 <section class="band"><div class="split"><div><h2>Hours we share</h2><p>In Britain and Europe we share most of your working day. In the US we meet in your morning, and what we agree is often waiting for you the next day.</p><p><a class="more" href="{{ url('guides/working-across-time-zones') }}">Shared hours by city</a></p></div>{{ m.ruler(ruler('home')) }}</div></section>
 <!--latest--><!--prices--><section class="band rule"><div class="split"><div class="stick"><h2>Read before you hire anyone</h2><p>Guides on cost, contracts, payment and choosing the right person, written for the client's side of the table.</p><p><a class="more" href="{{ url('guides') }}">All guides</a></p></div>{{ m.index(guides[:5], 'lead') }}</div></section>
 {{ m.ask('Start with a short note', "You don't need a specification. Write what is wrong or missing today and what a good result would look like. I will reply with questions, or tell you honestly if I am not the right person.") }}

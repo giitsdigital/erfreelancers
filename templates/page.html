@@ -5,10 +5,9 @@
 <h1>{{ p.h1 }}</h1>
 <div class="under"><p class="lead">{{ p.lead }}</p>
 {% if p.kind in ('service','market','place') %}<p class="acts"><a class="btn" href="#enquiry">Ask me about yours</a></p>{% endif %}
-{% if p.byline %}<p class="byline">{{ p.byline }}</p>{% endif %}</div>
+</div>
 </section>
 {% if p.kind == 'work' %}<section class="lede"><a href="{{ p.link }}" rel="noopener">{{ m.shot(p.image, p.alt, p.iw, p.ih, True) }}</a>{{ m.facts(p, True) }}</section>{% endif %}
-{% if p.figure %}{{ p.figure|safe }}{% endif %}
 {% if p.ruler %}<section class="band"><div class="split"><div><h2>{{ 'Hours we share' if p.kind == 'page' else 'When we are both at work' }}</h2><p>The bars use today's clocks, so they stay right when yours change for summer.</p></div>{{ m.ruler(ruler(p.ruler)) }}</div></section>{% endif %}
 {% if p.flow %}<section class="band dark"><h2>One enquiry, from arrival to answer</h2><ol class="flow">{% for a, b in p.flow %}<li><b>{{ a }}</b><span>{{ b }}</span></li>{% endfor %}</ol></section>{% endif %}
 {% if p.slug == 'work' %}<section class="band">{% for w in works %}{{ m.project(w, 'h2') }}{% endfor %}</section><!--cases-->{% endif %}

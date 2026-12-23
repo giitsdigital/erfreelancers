@@ -10,7 +10,7 @@ When you hire a freelancer in another country, the worry is rarely the code. It 
 
 ### The price is written down
 
-You get a quote against a list of what will be delivered. If you ask for something new later, you hear the cost before I build it.
+You get a quote in dollars, pounds or euros against a list of what will be delivered. If you ask for something new later, you hear the cost before I build it.
 
 ### You pay in stages
 

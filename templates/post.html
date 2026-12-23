@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% import 'macros.html' as m with context %}
+{% block main %}
+<article><header class="intro story">
+<p class="crumb"><a href="{{ url('') }}">Er. Rajeev</a> / <a href="{{ url(p.parent.slug) }}">{{ p.parent.nav }}</a></p>
+<h1>{{ p.h1 }}</h1><p class="lead">{{ p.lead }}</p><p class="byline">{{ p.byline }}</p></header>
+%%FIGURE%%%%FACTS%%
+<section class="band telling"><div class="prose">{{ p.html|safe }}</div></section></article>
+%%NEXT%%
+{{ m.ask('Tell me about your project', 'A few lines are enough to start. You will get an answer from me, not from a sales team.') }}
+{% endblock %}

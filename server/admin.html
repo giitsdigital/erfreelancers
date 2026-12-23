@@ -50,12 +50,12 @@
 
 {% elif view == 'posts' %}
 <div class="row"><h1>{{ k.name }}</h1><a class="btn" href="/admin/{{ kind }}/new">Write a new {{ k.one }}</a></div>
-<p class="note">{% if kind == 'blog' %}यहाँ से blog post लिखिए। हर पोस्ट में एक ऐसे सवाल का जवाब दीजिए जो client सच में पूछते हैं।{% else %}यहाँ से असली project की कहानी लिखिए: क्या दिक्कत थी, आपने क्या किया, और क्या नतीजा निकला। Client का नाम उनसे पूछकर ही लिखिए।{% endif %} पहली पोस्ट publish होते ही {{ k.name }} का link वेबसाइट के menu में अपने आप आ जाता है।</p>
+<p class="note">{% if kind == 'blog' %}यहाँ से blog post लिखिए। हर पोस्ट में एक ऐसे सवाल का जवाब दीजिए जो client सच में पूछते हैं।{% else %}यहाँ से असली project की कहानी लिखिए: क्या दिक्कत थी, आपने क्या किया, और क्या नतीजा निकला। Client का नाम उनसे पूछकर ही लिखिए।{% endif %} सबसे नई पोस्ट सबसे ऊपर दिखती है। यहाँ पहले से लिखी पोस्ट भी आप बदल या हटा सकते हैं।</p>
 {% for p in rows %}<article class="card row"><div><h2><a href="/admin/{{ kind }}/{{ p.id }}">{{ p.h1 }}</a></h2><p class="meta">{{ p.born or 'not published' }} · changed {{ p.updated }}{% if p.live %} · <a href="/{{ kind }}/{{ p.slug }}/" target="_blank" rel="noopener">open</a>{% endif %}</p></div><b class="{{ 'on' if p.live else 'off' }}">{{ 'Live' if p.live else 'Draft' }}</b></article>
 {% else %}<p class="card">अभी कुछ नहीं लिखा है। ऊपर वाले बटन से शुरू कीजिए।</p>{% endfor %}
 
 {% elif view == 'post' %}
-{% macro rich(name, label, help, rows) %}<div class="rich"><label for="t-{{ name }}">{{ label }}<small>{{ help }}</small></label><div class="tools" hidden><button type="button" data-do="heading">Heading</button><button type="button" data-do="bold">Bold</button><button type="button" data-do="list">List</button><button type="button" data-do="link">Link</button></div><textarea id="t-{{ name }}" name="{{ name }}" rows="{{ rows }}"{% if at and at[0] == name %} autofocus data-at="{{ at[1] }}"{% endif %}>
+{% macro rich(name, label, help, rows) %}<div class="rich"><label for="t-{{ name }}">{{ label }}<small>{{ help }}</small></label><div class="tools" hidden><button type="button" data-do="heading">Heading</button><button type="button" data-do="bold">Bold</button><button type="button" data-do="list">List</button><button type="button" data-do="quote">Quote</button><button type="button" data-do="link">Link</button></div><textarea id="t-{{ name }}" name="{{ name }}" rows="{{ rows }}"{% if at and at[0] == name %} autofocus data-at="{{ at[1] }}"{% endif %}>
 {{ p[name] or '' }}</textarea></div>{% endmacro %}
 <h1>{{ 'Edit' if p.id else 'New' }} {{ k.one }}</h1>{{ problem() }}
 {% if saved %}<p class="good" role="status">{% if saved == 'live' %}Live हो गया। <a href="/{{ kind }}/{{ p.slug }}/" target="_blank" rel="noopener">पेज खोलिए</a>{% else %}Draft सेव हो गया। Visitor को नहीं दिखता।{% endif %}</p>

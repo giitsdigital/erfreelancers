@@ -19,7 +19,7 @@ def setup():
     with db() as con: con.executescript("""create table if not exists enquiries(id integer primary key, at text default (datetime('now')), name text, email text, country text, need text, message text, emailed integer default 0);
         create table if not exists settings(key text primary key, value text not null);
         create table if not exists guides(id integer primary key, slug text unique not null, title text, h1 text, descr text, lead text, body text, art text, live integer default 0, born text, updated text);""" + posts.TABLE)
-    load()
+    posts.seed(); load()
 
 def load():
     with db() as con: found = {r["key"]: r["value"] for r in con.execute("select * from settings")}

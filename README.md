@@ -44,7 +44,7 @@ docker restart erfreelancers-app
 ```
 
 - **Enquiries:** read, delete, download as CSV. Without SMTP settings they are saved here and no email is sent.
-- **Blog** and **Case studies:** write, add photos, preview, publish. Lists, menu links, the home page, sitemap.xml and llms.txt fill themselves. Until the first post is live, /blog/ and /case-studies/ do not exist and no link points to them. Photos are resized, stripped of location data and kept in `/data/media`; a photo that nothing uses is removed after a week.
+- **Blog** and **Case studies:** write, add photos, preview, publish. Lists, the home page, sitemap.xml and llms.txt fill themselves. The first three of each come from `server/seeds/` and are added to the database once, at the first start. After that they belong to the owner: edits and deletions stay. A list without live posts says so and is not offered to search engines. Photos are resized, stripped of location data and kept in `/data/media`; a photo that nothing uses is removed after a week.
 - **Guides:** write, preview, publish. A published guide appears on /guides/, in sitemap.xml and in llms.txt.
 - **Settings:** phone, WhatsApp, email, call booking link, LinkedIn, GitHub, starting prices, Search Console, Google Ads and conversion label, Analytics, Meta domain and Pixel, chat and other scripts. Whole snippets can be pasted. An empty field shows nothing on the site.
 
@@ -54,7 +54,7 @@ Ads, analytics, chat and other scripts load only after a visitor presses Accept.
 
 Text is in `content/`, one file for each page. Name, email and working hours are in `site.json`.
 
-- Design: white, one dark teal, one typeface (Mona Sans, self-hosted), no decorative pictures. The only images are real screens of the projects in `static/img/work/`. The owner does not want a photo of themselves on the site. LinkedIn is linked in one place only, just above the footer.
+- Design: white, one dark teal, one typeface (Mona Sans, self-hosted), no decorative pictures. The only images are real screens of the projects in `static/img/work/` and the covers of blog posts and case studies. Motion (the scenes beside the home heading, live clocks, cards that stack, things that rise into view) is in `static/site.js` and the end of `static/site.css`. It is off for visitors who ask for reduced motion, and nothing depends on it. The owner does not want a photo of themselves on the site. LinkedIn is linked in one place only, just above the footer.
 - Logo: `tools/brand.py` draws the small Er mark and the name. `static/img/og.png` is the picture for shared links.
 - After any change: `pip install -r requirements-build.txt`, then `python build.py`. Set `updated: YYYY-MM-DD` in a page when its text really changes, so the sitemap stays truthful.
 - Tests: `python test_site.py`

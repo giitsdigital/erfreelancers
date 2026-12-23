@@ -7,6 +7,7 @@ const jobs = {
   bold(t, s, e) { const w = t.value.slice(s, e) || 'bold words'; put(t, s, e, `**${w}**`, s === e ? 2 : w.length + 4, s === e ? 2 + w.length : w.length + 4); },
   link(t, s, e) { const w = t.value.slice(s, e) || 'words to click', u = 'https://'; put(t, s, e, `[${w}](${u})`, w.length + 3, w.length + 3 + u.length); },
   heading(t, s, e) { block(t, s, e, w => '## ' + (w.replace(/\n+/g, ' ') || 'Heading'), 3); },
+  quote(t, s, e) { block(t, s, e, w => '> ' + (w.replace(/\n+/g, ' ') || 'One strong sentence, shown large'), 2); },
   list(t, s, e) { block(t, s, e, w => (w || 'first point').split('\n').filter(Boolean).map(x => '- ' + x).join('\n'), 2); }
 };
 // Headings and lists take whole lines and need an empty line around them.
