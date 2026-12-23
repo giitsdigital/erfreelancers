@@ -69,7 +69,7 @@ assert get("/admin/", headers={"Sec-Fetch-Dest": "empty", "Sec-Fetch-Mode": "cor
 assert "'=We need" in get("/admin/enquiries.csv").text
 assert c.post("/admin/settings/contact", data={"phone": "+91 1"}, headers=H).status_code == 403  # no CSRF code
 home = lambda: c.get("/").text
-assert "tel:" not in home() and "tag-settings" not in home() and "cookie-choices" not in home() and "no advertising" in c.get("/privacy/").text
+assert "https://www.linkedin.com/in/rajeev90/" in home() and "tel:" not in home() and "tag-settings" not in home() and "cookie-choices" not in home() and "no advertising" in c.get("/privacy/").text
 assert post("/admin/settings/contact", {"phone": "98765 43210", "email": ""}).status_code == 422
 assert post("/admin/settings/contact", {"phone": "+91 98765 43210", "whatsapp": "+91 98765 43211", "email": "new@example.com"}).status_code == 303
 h = home(); assert h.count("tel:+919876543210") == 2 and "wa.me/919876543211" in h and "rajeev@pytechdigital.com" not in h + c.get("/contact/").text + c.get("/llms.txt").text and '"telephone": "+91 98765 43210"' in h
@@ -85,7 +85,7 @@ assert post("/admin/settings/contact", {"linkedin": "https://evil.example/x"}).s
 assert post("/admin/settings/contact", {"booking": "https://calendly.com/x/30min", "linkedin": "linkedin.com/in/x"}).status_code == 303 and post("/admin/settings/prices", {"price_web": "$900 / £700 / €800"}).status_code == 303
 h = home(); assert "calendly.com/x/30min" in h and '"sameAs": ["https://linkedin.com/in/x"]' in h and "$900 / £700 / €800" in h and "One AI automation" not in h and "$900" in c.get("/services/").text
 for part in ("contact", "google", "meta", "prices"): assert post(f"/admin/settings/{part}", {}).status_code == 303
-assert post("/admin/settings/scripts", {"password": PW}).status_code == 303 and "tel:" not in home() and "rajeev@pytechdigital.com" in home() and "tag-settings" not in home() and "Where my prices start" not in home() and "calendly" not in home()
+assert post("/admin/settings/scripts", {"password": PW}).status_code == 303 and "tel:" not in home() and "rajeev@pytechdigital.com" in home() and "tag-settings" not in home() and "Where my prices start" not in home() and "calendly" not in home() and "linkedin.com" not in home()
 g = {"h1": "How do I test <this> guide?", "title": "A test guide title for the site", "descr": "A description that is long enough to pass the length check in the admin, more or less.", "lead": "Short answer.", "art": "g-app", "slug": "", "body": "## Part\n\n<script>x</script> [bad](javascript:alert(1)) **bold** " + "useful words " * 120}
 assert post("/admin/guides/0", {**g, "body": "short", "do": "publish"}).status_code == 422 and post("/admin/guides/0", {**g, "slug": "app-or-website", "do": "draft"}).status_code == 422
 u = "/guides/how-do-i-test-this-guide/"

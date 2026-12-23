@@ -6,6 +6,7 @@ ROOT = pathlib.Path(os.environ.get("SITE_DIR", pathlib.Path(__file__).parent.par
 DATA = pathlib.Path(os.environ.get("DATA_DIR", "/data"))
 URL, EMAIL = "https://erfreelancers.com", "rajeev@pytechdigital.com"  # what the built pages contain
 KEYS = ("phone", "whatsapp", "email", "gsc", "gsc_file", "meta_domain", "ads", "label", "ga", "pixel", "head", "chat", "password", "booking", "linkedin", "github", "price_web", "price_app", "price_ai", "price_shop")
+START = {"linkedin": "https://www.linkedin.com/in/rajeev90/"}  # used until the owner saves something else, or empties it, in the admin
 ART = json.loads((ROOT / "_admin/art.json").read_text())
 SHELL = (ROOT / "_admin/guide.html").read_text()
 S = {}
@@ -22,7 +23,7 @@ def setup():
 
 def load():
     with db() as con: found = {r["key"]: r["value"] for r in con.execute("select * from settings")}
-    S.clear(); S.update({k: found.get(k, "") for k in KEYS}); S["email"] = S["email"] or EMAIL; pages.clear()
+    S.clear(); S.update({k: found.get(k, START.get(k, "")) for k in KEYS}); S["email"] = S["email"] or EMAIL; pages.clear()
 
 def save(values):
     with db() as con: con.executemany("insert into settings values(?,?) on conflict(key) do update set value=excluded.value", [(k, v) for k, v in values.items() if k in KEYS])
