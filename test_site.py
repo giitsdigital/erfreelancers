@@ -31,7 +31,7 @@ for u in urls:
     assert p.h1 == 1 and len(p.ids) == len(set(p.ids)), u
     assert f'<link rel="canonical" href="https://erfreelancers.com{u}">' in h and 'name="robots"' not in h, u
     assert all("alt" in i and i.get("width") for i in p.imgs), u
-    assert not re.search(r"tel:|wa\.me|whatsapp\.com|\+91", h), f"phone number: {u}"
+    assert set(re.findall(r"tel:(\S+?)\"|wa\.me/(\d+)", h)) == {("+919711623561", ""), ("", "919711623561")}, f"phone number: {u}"
     json.loads(re.search(r'ld\+json">(.*?)</script>', h, re.S)[1])
     for l in [x for x in p.links if x.startswith("/")] + [i["src"] for i in p.imgs]:
         assert c.get(l).status_code == 200, (u, l)
@@ -69,7 +69,7 @@ assert get("/admin/", headers={"Sec-Fetch-Dest": "empty", "Sec-Fetch-Mode": "cor
 assert "'=We need" in get("/admin/enquiries.csv").text
 assert c.post("/admin/settings/contact", data={"phone": "+91 1"}, headers=H).status_code == 403  # no CSRF code
 home = lambda: c.get("/").text
-assert "https://www.linkedin.com/in/rajeev90/" in home() and "tel:" not in home() and "tag-settings" not in home() and "cookie-choices" not in home() and "no advertising" in c.get("/privacy/").text
+assert "https://www.linkedin.com/in/rajeev90/" in home() and "tag-settings" not in home() and "cookie-choices" not in home() and "no advertising" in c.get("/privacy/").text
 assert post("/admin/settings/contact", {"phone": "98765 43210", "email": ""}).status_code == 422
 assert post("/admin/settings/contact", {"phone": "+91 98765 43210", "whatsapp": "+91 98765 43211", "email": "new@example.com"}).status_code == 303
 h = home(); assert h.count("tel:+919876543210") == 2 and "wa.me/919876543211" in h and "rajeev@pytechdigital.com" not in h + c.get("/contact/").text + c.get("/llms.txt").text and '"telephone": "+91 98765 43210"' in h
