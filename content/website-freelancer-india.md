@@ -11,6 +11,7 @@ work: work/intrinsic-technology
 form: yes
 topic: Website
 related: work/intrinsic-technology, guides/website-brief-template, guides/cost-of-a-freelancer-in-india, website-maintenance-freelancer
+updated: 2026-12-25
 ---
 ## What a good business website has to do
 
@@ -50,4 +51,4 @@ Yes. Send the Figma file. I will list anything missing, such as phone layouts, e
 
 ### Will it look like an Indian website?
 
-It will look like yours. I write in the spelling, currency, date format and tone your customers use, and I ask to see three sites you like and one you dislike.
+It will look like yours. I write in the spelling, currency, date format and tone your customers use, whether they are in [the USA](@hire-indian-freelancer-usa) or [the UK](@hire-indian-freelancer-uk), and I ask to see three sites you like and one you dislike.

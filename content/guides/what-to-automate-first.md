@@ -8,6 +8,7 @@ lead: Choose something dull, frequent and easy to check. Your first automation s
 form: yes
 topic: AI automation
 related: ai-automation-freelancer-india, work/bill4pe, guides/website-brief-template, guides/cost-of-a-freelancer-in-india
+updated: 2026-12-25
 ---
 ## Do the sum before anything else
 
@@ -50,3 +51,5 @@ If step three disappoints you, stop there. You have spent very little and learne
 ## Keep a way out
 
 Know who gets the alert when it breaks, where the switch is, and how the work was done before. Keep the accounts and keys in your company's name. An automation nobody can turn off is a new employee you can't talk to.
+
+If the first project is a workflow with several steps, my page on [n8n](@n8n-freelancer-india) shows what has to be in place before you rely on it.

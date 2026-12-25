@@ -7,6 +7,7 @@ h1: How to pay a freelancer in India
 lead: For most invoices, a transfer service such as Wise, or an ordinary bank wire for larger sums, is simplest. Agree who pays the fees before the first invoice.
 form: yes
 related: guides/contract-ip-and-payment, guides/cost-of-a-freelancer-in-india, guides/how-to-hire-a-freelancer-in-india, how-i-work
+updated: 2026-12-25
 ---
 ## The usual routes
 
@@ -45,4 +46,4 @@ Say it in the agreement. A common choice: the sender pays the sending fee, the r
 
 ## Records to keep
 
-The signed agreement, each invoice, each confirmation and the tax form your accountant asks for. For US clients that is generally a W-8BEN. The [contract guide](@guides/contract-ip-and-payment) covers tax in brief for the USA, UK and EU.
+The signed agreement, each invoice, each confirmation and the tax form your accountant asks for. For [US clients](@hire-indian-freelancer-usa) that is generally a W-8BEN, and [UK clients](@hire-indian-freelancer-uk) who are VAT-registered use the reverse charge. The [contract guide](@guides/contract-ip-and-payment) covers tax in brief for the USA, UK and EU.
