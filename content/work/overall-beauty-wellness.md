@@ -13,6 +13,7 @@ desc: A launch website by Er. Rajeev for a nurse-owned aesthetic practice in Far
 h1: Overall Beauty & Wellness, Farmingdale, New York
 lead: A new practice, run by a board-certified nurse practitioner, needed to look established from its first day and turn interest into a consultation.
 related: hire-indian-freelancer-usa, work/cla-aesthetics-wellness, website-freelancer-india
+updated: 2026-12-30
 ---
 ## The problem
 
@@ -28,4 +29,4 @@ Someone considering an injectable treatment is choosing a person as much as a pr
 
 ## What to look at
 
-Notice that the consultation is offered everywhere and a price is not. The practice wants a conversation first, and the page is built around that choice.
+Notice that the consultation is offered everywhere and a price is not. The practice wants a conversation first, and the page is built around that choice. Other decisions of this kind are described under [clinic and med spa websites](@website-for-clinics-and-med-spas).

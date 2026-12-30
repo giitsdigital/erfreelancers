@@ -14,6 +14,7 @@ desc: A website and connected parent, teacher and admin portal by Er. Rajeev for
 h1: Moonlight Neurocare, Gurgaon
 lead: A child therapy centre needed a site that worried parents could understand, and a portal that keeps families and therapists on the same page.
 related: website-freelancer-gurgaon, website-freelancer-india, work/gd-goenka-signature-school
+updated: 2026-12-30
 ---
 ## The problem
 
@@ -29,4 +30,4 @@ A parent who searches for speech therapy is often anxious and doesn't know the v
 
 ## What to look at
 
-Read the words "No labels needed. Just a place to start." The structure of the site follows from that sentence.
+Read the words "No labels needed. Just a place to start." The structure of the site follows from that sentence. The same thinking runs through my other [work for clinics](@website-for-clinics-and-med-spas).
