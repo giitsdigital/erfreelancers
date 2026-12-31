@@ -80,12 +80,22 @@ def text(path, req, kind="text/html", code=200):
     if code == 200 and tag in req.headers.get("if-none-match", ""): return Response(status_code=304, headers={"ETag": tag, "Cache-Control": "no-cache"})
     return Response(t, code, {"Cache-Control": "no-cache", "ETag": tag}, kind + "; charset=utf-8")
 
+def old_page(clean):
+    """The new page that does the job of an old service or area page, if there is one. The old site had both /india/pune/freelance-x/ and /freelance-x/india/pune/."""
+    parts = clean.strip("/").split("/")
+    if parts[0] in ("services", "locations"): parts = parts[1:]
+    service = [x for x in parts if x.startswith("freelance-")]; area = [x for x in parts if x not in service]
+    if len(service) > 1 or area and area[0] not in OLD["gone"]: return None
+    if service: return OLD["services"].get(service[0])
+    return next((OLD["areas"][a] for a in ("/".join(area[:2]), *area[:1]) if a in OLD["areas"]), None)
+
 def missing(code=404): return HTMLResponse(store.page("404.html"), code, {"Cache-Control": "no-cache"})
 
 @app.api_route("/{path:path}", methods=["GET", "HEAD"])
 def page(path: str, req: Request):
     clean = "/" + path.strip("/") + "/" if path.strip("/") else "/"
-    if clean in OLD["redirect"]: return RedirectResponse(OLD["redirect"][clean], 301)
+    old = OLD["redirect"].get(clean) or old_page(clean)
+    if old: return RedirectResponse(old, 301)
     if path == "favicon.ico": path = "static/favicon.ico"
     if store.S["gsc_file"] and path == store.S["gsc_file"]: return PlainTextResponse(f"google-site-verification: {path}", media_type="text/html")
     if path.startswith("media/"):

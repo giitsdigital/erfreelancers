@@ -43,10 +43,14 @@ assert set(urls) <= linked, set(urls) - linked
 sim = sorted(((len(words[a] & words[b]) / min(len(words[a]), len(words[b])), a, b) for a, b in combinations(urls, 2)), reverse=True)[:3]
 print("  most alike:", [(round(s, 2), a, b) for s, a, b in sim]); 
 
-for u, code in {"/nope/": 404, "/india/pune/": 410, "/locations/france/paris/": 410, "/freelance-crm-developer/india/delhi/": 410, "/blog/x/": 410, "/blog/": 200, "/case-studies/": 200, "/case-studies/x/": 404, "/static/img/rajeev.jpg": 404, "/media/x.webp": 404, "/_admin/blog.html": 404, "/404.html": 404, "/../server/app.py": 404, "/%2e%2e/server/app.py": 404, "/thanks/": 200, "/llms.txt": 200, "/robots.txt": 200, "/favicon.ico": 200}.items():
+for u, code in {"/nope/": 404, "/india/pune/": 410, "/locations/japan/tokyo/": 410, "/india/pune/freelance-smo-expert/": 410, "/freelance-google-ads-specialist/": 410, "/freelancers/": 410, "/services/nope/": 404, "/nope/freelance-web-developer/": 404, "/blog/x/": 410, "/blog/": 200, "/case-studies/": 200, "/case-studies/x/": 404, "/static/img/rajeev.jpg": 404, "/media/x.webp": 404, "/_admin/blog.html": 404, "/404.html": 404, "/../server/app.py": 404, "/%2e%2e/server/app.py": 404, "/thanks/": 200, "/llms.txt": 200, "/robots.txt": 200, "/favicon.ico": 200}.items():
     assert c.get(u).status_code == code, (u, c.get(u).status_code)
 for a, b in server.OLD["redirect"].items():
     r = c.get(a); assert r.status_code == 301 and c.get(r.headers["location"]).status_code == 200, a
+for a, b in {"/netherlands/freelance-wordpress-developer/": "wordpress-freelancer-india", "/freelance-crm-developer/india/delhi/": "web-app-freelancer-india", "/services/freelance-erp-developer/": "web-app-freelancer-india", "/freelance-seo-expert/": "seo-freelancer-india",
+             "/india/delhi/pitampura/freelance-web-developer/": "website-freelancer-india", "/india/delhi/nehru-place/": "freelancer-delhi", "/india/gurugram/": "website-freelancer-gurgaon", "/locations/france/paris/": "hire-indian-freelancer-europe", "/united-kingdom/birmingham/": "hire-indian-freelancer-uk", "/locations/united-states/": "hire-indian-freelancer-usa"}.items():
+    assert c.get(a).status_code == 301 and c.get(a).headers["location"] == f"/{b}/", a
+assert all(c.get(b).status_code == 200 for b in (*server.OLD["services"].values(), *server.OLD["areas"].values()))
 assert c.get("/about").headers["location"] == "/about/"
 
 ok = {"name": "Ann <b>", "email": "ann@example.com", "country": "UK", "need": "Website", "message": "=We need a new\nsite <script>x</script>"}
