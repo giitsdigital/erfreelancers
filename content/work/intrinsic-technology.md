@@ -13,6 +13,7 @@ desc: How Er. Rajeev redesigned the website of Intrinsic Technology, a managed I
 h1: Intrinsic Technology, New York
 lead: A redesign for a managed IT and cybersecurity company with an office on Wall Street, serving New York, New Jersey, Boston and Washington, DC.
 related: website-freelancer-india, hire-indian-freelancer-usa, work/overall-beauty-wellness
+updated: 2026-12-30
 ---
 ## The problem
 
@@ -27,4 +28,4 @@ An IT company sells something its buyers can't see. The firm covers security, cl
 
 ## What to look at
 
-Open the menu and see how quickly you can reach one specific service. Then look at the industry pages, where the same company explains itself to different kinds of client.
+Open the menu and see how quickly you can reach one specific service. Then look at the industry pages, where the same company explains itself to different kinds of client. If you run a similar firm, read about [websites for IT and service companies](@website-for-it-companies).

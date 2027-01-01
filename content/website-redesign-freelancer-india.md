@@ -13,6 +13,7 @@ topic: Website
 ask: Send me the current address
 asktext: Tell me what annoys you about the site and what customers say about it. Those are often two different things.
 related: guides/website-redesign-without-losing-google-traffic, website-freelancer-india, work/intrinsic-technology, seo-freelancer-india
+updated: 2026-12-30
 ---
 ## First, what should survive
 
@@ -42,7 +43,7 @@ Step five is where redesigns go wrong, and it is dull work. The [guide on moving
 
 ## An example
 
-[Intrinsic Technology](@work/intrinsic-technology) in New York had many services for many kinds of reader. The redesign was mostly about order: a clear parent for each service, detail beneath, and an editor so the team could carry on without me.
+[Intrinsic Technology](@work/intrinsic-technology) in New York had many services for many kinds of reader. The redesign was mostly about order: a clear parent for each service, detail beneath, and an editor so the team could carry on without me. More about that kind of site is under [websites for IT companies](@website-for-it-companies).
 
 ## Questions I get
 

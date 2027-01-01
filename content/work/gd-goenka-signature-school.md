@@ -14,6 +14,7 @@ desc: An admissions website by Er. Rajeev for GD Goenka Signature School, a day 
 h1: GD Goenka Signature School, Gurgaon
 lead: Parents choose a boarding school from hundreds of miles away. The site has to stand in for the first visit and lead to an enquiry.
 related: website-freelancer-gurgaon, website-freelancer-india, work/moonlight-neurocare
+updated: 2026-12-30
 ---
 ## The problem
 
@@ -29,6 +30,6 @@ A school has everything to say and a parent has five minutes. Curriculum, campus
 
 ## What to look at
 
-Go to the site as if you were a parent in another country. See how many steps it takes to learn what a boarder's week looks like and how to ask about a place.
+Go to the site as if you were a parent in another country. See how many steps it takes to learn what a boarder's week looks like and how to ask about a place. I explain the general approach under [websites for schools and education](@website-for-schools-and-education).
 
 The link opens the version I delivered, on its staging address, which can take a minute to wake up. The school may show a newer site on its own domain.

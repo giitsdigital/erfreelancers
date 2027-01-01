@@ -12,6 +12,7 @@ form: yes
 topic: Website
 ask: Describe the work it should replace
 asktext: A spreadsheet, a WhatsApp group, a paper form? Tell me who uses it and where it goes wrong.
+updated: 2026-12-31
 related: nextjs-freelancer-india, work/moonlight-neurocare, work/fnjee, guides/app-or-website
 ---
 ## Usually it begins with a spreadsheet
@@ -33,6 +34,12 @@ The answers become a few pages with sketches. You correct them, and that becomes
 ## The first version
 
 It handles one complete job from start to end, for real users. Settings screens, charts and clever filters come later, if anybody misses them. For [Moonlight Neurocare](@work/moonlight-neurocare) that meant separate sign-in areas for parents, teachers and administrators, because each needs a different view of the same child.
+
+## If you are looking for a CRM or an ERP
+
+Both names cover the same kind of work: customers, quotes, orders, stock and invoices in one place, with the right screen for each person. A small company rarely needs a whole ERP. It needs the three or four steps that go wrong today, joined together.
+
+So I first ask what a standard product would leave undone. Accounting, payroll and tax belong in software that is updated when the law changes. The steps that are special to your business, such as how you price a job or approve an order, are where a freelance software developer earns the fee, and the two can be connected.
 
 ## Things that shouldn't be optional
 

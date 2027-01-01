@@ -8,6 +8,7 @@ lead: Three of the businesses in my portfolio are in New York State. If you are 
 ruler: usa
 form: yes
 related: work/overall-beauty-wellness, work/cla-aesthetics-wellness, guides/contract-ip-and-payment, guides/working-across-time-zones
+updated: 2026-12-30
 ---
 ## The hours are different, so we plan for it
 
@@ -25,7 +26,7 @@ From the West Coast the live window is short and early. If you need long convers
 
 ## US details that are easy to miss
 
-A developer abroad should ask about these before you do: sales tax by state, consent wording for text messages, privacy notices for California residents, and accessibility, which leads to real claims against US websites. If you handle patient records, tell me at the first message. Health data brings HIPAA duties, and the right answer may be to keep it out of the project altogether.
+A developer abroad should ask about these before you do: sales tax by state, consent wording for text messages, privacy notices for California residents, and accessibility, which leads to real claims against US websites. If you handle patient records, tell me at the first message. Health data brings HIPAA duties, and the right answer may be to keep it out of the project altogether. The page on [clinic websites](@website-for-clinics-and-med-spas) shows how.
 
 ## US projects you can open
 

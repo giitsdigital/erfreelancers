@@ -61,4 +61,4 @@ Text is in `content/`, one file for each page. Name, email and working hours are
 
 ## Old addresses
 
-`server/old_urls.json`: old pages with a real equivalent redirect (301). Other old locations, freelancer and blog addresses answer 410, everything else unknown answers 404.
+`server/old_urls.json`: old pages with a real equivalent redirect (301). `services` and `areas` do this for every old address with that service or place in it. Other old locations, freelancer and blog addresses answer 410, everything else unknown answers 404.

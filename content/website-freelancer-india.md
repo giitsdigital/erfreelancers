@@ -11,7 +11,7 @@ work: work/intrinsic-technology
 form: yes
 topic: Website
 related: work/intrinsic-technology, guides/website-brief-template, guides/cost-of-a-freelancer-in-india, website-maintenance-freelancer
-updated: 2026-12-25
+updated: 2026-12-30
 ---
 ## What a good business website has to do
 
@@ -37,7 +37,7 @@ I will tell you which of the three you need and why. When a ready-made site buil
 
 ## An example from New York
 
-Intrinsic Technology provides managed IT from Wall Street. The job was a redesign, an editor so the team could publish its own articles, enquiry routes and technical SEO. [Read about the project](@work/intrinsic-technology) and open the live site to judge the result yourself.
+Intrinsic Technology provides managed IT from Wall Street. The job was a redesign, an editor so the team could publish its own articles, enquiry routes and technical SEO. [Read about the project](@work/intrinsic-technology) and open the live site to judge the result yourself. I also have pages for particular trades: [IT and service companies](@website-for-it-companies), [clinics](@website-for-clinics-and-med-spas) and [schools](@website-for-schools-and-education).
 
 ## Questions I get
 

@@ -13,6 +13,7 @@ desc: Er. Rajeev built and maintained the website of CLA Aesthetics & Wellness i
 h1: CLA Aesthetics & Wellness, South Hempstead, New York
 lead: A medical aesthetics studio whose site had to be built and then looked after: new photos, changed wording, and forms that say the right thing.
 related: website-maintenance-freelancer, hire-indian-freelancer-usa, work/overall-beauty-wellness
+updated: 2026-12-30
 ---
 ## The problem
 
@@ -27,4 +28,4 @@ A studio like this changes constantly. Treatments are added, photos are replaced
 
 ## What to look at
 
-The mood of the site is quiet and dark, which suits the studio. The part I would point another client to is less visible: the same person who built it was there for the updates.
+The mood of the site is quiet and dark, which suits the studio. The part I would point another client to is less visible: the same person who built it was there for the updates. How I approach consent, photos and health questions is on the page about [websites for clinics and med spas](@website-for-clinics-and-med-spas).

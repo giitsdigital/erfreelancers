@@ -14,6 +14,7 @@ desc: FNJEE is an exam practice platform by Er. Rajeev for India's NEET and JEE 
 h1: FNJEE, an exam hall in a browser
 lead: India's medical and engineering entrance exams are taken on a computer by enormous numbers of students. FNJEE lets them practise on a screen that behaves like the real one.
 related: mobile-app-freelancer-india, website-freelancer-india, work/bill4pe
+updated: 2026-12-30
 ---
 ## The problem
 
@@ -30,4 +31,4 @@ Knowing the subject isn't enough. A candidate has about three hours, a wall of n
 
 ## What to look at
 
-Take the free demo test. Answer a few questions, mark one for review, and watch the palette change. Everything that makes this kind of software difficult is in that small grid.
+Take the free demo test. Answer a few questions, mark one for review, and watch the palette change. Everything that makes this kind of software difficult is in that small grid. For the wider picture, see [school websites and learning tools](@website-for-schools-and-education).

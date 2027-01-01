@@ -11,6 +11,7 @@ work: work/keneth-global
 form: yes
 topic: Online store
 related: work/keneth-global, hire-indian-freelancer-europe, seo-freelancer-india, guides/cost-of-a-freelancer-in-india
+updated: 2026-12-30
 ---
 ## Shopify, WooCommerce or custom?
 
@@ -20,7 +21,7 @@ related: work/keneth-global, hire-indian-freelancer-europe, seo-freelancer-india
 | WooCommerce | You already use WordPress and want content and shop together | Nobody will look after updates and backups |
 | Custom store | Products are configured, quoted or sold in a way no platform handles | A platform could do it with one extension |
 
-Moving between them is possible but never free, so this decision deserves an hour of conversation at the start. The [Shopify or WooCommerce guide](@guides/shopify-or-woocommerce) has a short test.
+Moving between them is possible but never free, so this decision deserves an hour of conversation at the start. The [Shopify or WooCommerce guide](@guides/shopify-or-woocommerce) has a short test. If you have already chosen Shopify, go straight to [Shopify work](@shopify-freelancer-india).
 
 ## The work people forget to budget for
 

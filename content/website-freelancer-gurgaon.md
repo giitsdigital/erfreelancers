@@ -1,6 +1,6 @@
 kind: place
 order: 1
-updated: 2026-12-25
+updated: 2026-12-30
 nav: Gurgaon
 title: Website Freelancer in Gurgaon: Designer & Developer | Er. Rajeev
 desc: Er. Rajeev is a website freelancer in Gurgaon (Gurugram). One person designs, builds and looks after your site, comes to your office and gives you a written quote.
@@ -32,7 +32,7 @@ A customer here checks your Google listing, looks for the sector number, and cal
 
 - A new [business website](@website-freelancer-india), planned, designed and coded by one person
 - A [redesign](@website-redesign-freelancer-india) that keeps the Google traffic you already have
-- An [online store](@ecommerce-freelancer-india) on Shopify or WooCommerce
+- An [online store](@ecommerce-freelancer-india) on [Shopify](@shopify-freelancer-india) or WooCommerce
 - A [WordPress site](@wordpress-freelancer-india) your team can edit
 - A [landing page](@landing-page-freelancer-india) for Google or Meta ads
 - [Search work](@seo-freelancer-india), so people nearby can find the pages
